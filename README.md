@@ -9,3 +9,5 @@ sees the login form and nothing else. Search engines are asked not to index the 
 and a `noindex` meta tag).
 
 The deck source is private. Its build script generates every file here, so do not edit them by hand.
+
+© 2026 apolenkov. Все права защищены.
