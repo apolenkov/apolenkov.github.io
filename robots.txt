@@ -1,3 +1,8 @@
+User-agent: LinkedInBot
+Allow: /ai-pdlc-learning/
+Allow: /open-source/
+Disallow: /
+
 User-agent: *
 Allow: /open-source/
 Disallow: /
