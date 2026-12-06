@@ -4,5 +4,6 @@ Allow: /open-source/
 Disallow: /
 
 User-agent: *
+Allow: /ai-pdlc-learning/
 Allow: /open-source/
 Disallow: /
