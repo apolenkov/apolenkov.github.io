@@ -20,7 +20,9 @@ function robotsGroups(text: string): Map<string, Rule[]> {
     const name = field.trim().toLowerCase();
     const value = rest.join(':').trim();
     if (name === 'user-agent') {
-      if (inRules) rules = [];
+      // Lines in a row share one group; a repeated agent adds to its earlier rules (RFC 9309).
+      if (inRules) rules = groups.get(value) ?? [];
+      else rules.push(...(groups.get(value) ?? []));
       inRules = false;
       groups.set(value, rules);
     } else if (name === 'allow' || name === 'disallow') {
@@ -31,7 +33,7 @@ function robotsGroups(text: string): Map<string, Rule[]> {
   return groups;
 }
 
-/** Longest matching rule wins, Allow wins a tie (RFC 9309). The file uses no wildcards. */
+/** Longest matching rule wins, Allow wins a tie (RFC 9309). Wildcards are rejected below. */
 function allowed(rules: Rule[], path: string): boolean {
   const [best] = rules
     .filter((rule) => path.startsWith(rule.path))
@@ -50,6 +52,9 @@ test('robots.txt keeps the deck closed and the two public pages open', () => {
   const groups = robotsGroups(read('robots.txt'));
   assert.ok(groups.has('*'), 'no group for every crawler');
   for (const [agent, rules] of groups) {
+    for (const { path } of rules) assert.doesNotMatch(path, /[*$]/, `wildcard in ${path}`);
+    const opened = new Set(rules.filter((rule) => rule.allow).map((rule) => rule.path));
+    assert.deepEqual([...opened].sort(), [...openPaths].sort(), `${agent} opens other paths`);
     for (const path of ['/', '/index.html']) {
       assert.equal(allowed(rules, path), false, `${agent} may read ${path}`);
     }
@@ -59,21 +64,26 @@ test('robots.txt keeps the deck closed and the two public pages open', () => {
   }
 });
 
-test('the open article is indexable, loads nothing from outside and links over HTTPS', () => {
+test('the open article is indexable, loads nothing from outside and has no plain HTTP link', () => {
   const page = read('open-source/index.html');
-  assert.doesNotMatch(page, /noindex/);
+  assert.doesNotMatch(page, /<meta\b[^>]*noindex/i);
   assert.match(page, /<html lang="ru">/);
   assert.match(page, /<title>[^<]+<\/title>/);
-  assert.match(page, /content="default-src 'none';/);
-  assert.doesNotMatch(page, /\ssrc="(https?:)?\/\//);
-  assert.doesNotMatch(page, /<link\b[^>]*rel="stylesheet"/);
+  // The browser enforces the policy, so every source in it must be local to the page.
+  const policy = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(page)?.[1] ?? '';
+  assert.match(policy, /^default-src 'none'(;|$)/);
+  for (const directive of policy.split(';')) {
+    const sources = directive.trim().split(/\s+/).slice(1);
+    for (const source of sources) assert.match(source, /^('none'|'unsafe-inline'|data:)$/);
+  }
   const links = [...page.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((match) => match[1] ?? '');
   assert.ok(links.length > 0, 'the article has no links');
-  for (const link of links) assert.match(link, /^(https:\/\/|#)/);
+  for (const link of links) assert.doesNotMatch(link, /^(http:|\/\/)/i);
 });
 
 test('every local file named in README exists', () => {
-  const targets = [...read('README.md').matchAll(/\]\((?!https?:|#)([^)\s]+)\)/g)].map(
+  // A link with a scheme or a bare anchor is not a file; an anchor on a file is cut off.
+  const targets = [...read('README.md').matchAll(/\]\((?![a-z][a-z+.-]*:|#)([^)\s#?]+)/gi)].map(
     (match) => match[1] ?? '',
   );
   assert.ok(targets.length > 0, 'README names no local file');
