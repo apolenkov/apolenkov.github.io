@@ -74,8 +74,10 @@ test('the open article is indexable, loads nothing from outside and has no plain
   assert.match(policy, /^default-src 'none'(;|$)/);
   for (const directive of policy.split(';')) {
     const sources = directive.trim().split(/\s+/).slice(1);
-    for (const source of sources) assert.match(source, /^('none'|'unsafe-inline'|data:)$/);
+    for (const source of sources) assert.match(source, /^('none'|'self'|'unsafe-inline'|data:)$/);
   }
+  // The policy would block an outside file and leave a broken picture on the page.
+  assert.doesNotMatch(page, /\ssrc="(https?:)?\/\//i);
   const links = [...page.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((match) => match[1] ?? '');
   assert.ok(links.length > 0, 'the article has no links');
   for (const link of links) assert.doesNotMatch(link, /^(http:|\/\/)/i);
