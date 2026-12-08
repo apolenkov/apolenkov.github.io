@@ -12,6 +12,10 @@ and a `noindex` meta tag).
 
 Two pages are open to everyone and to search engines: the article <https://apolenkov.github.io/open-source/> and the course map <https://apolenkov.github.io/ai-pdlc-learning/>, which is published from its own repository.
 
-The deck source is private. Its build script generates every file here, so do not edit them by hand.
+The deck source is private. Its build script generates the published pages, so do not edit them by hand.
+
+CI checks the published files: the deck stays ciphertext with `noindex`, `robots.txt` opens only the two
+public pages, and the article loads nothing from outside. Run it with Node.js 26:
+`node --test .github/scripts/check-site.test.ts` ([source](.github/scripts/check-site.test.ts)).
 
 © 2026 apolenkov. Все права защищены.
