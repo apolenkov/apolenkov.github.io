@@ -52,7 +52,9 @@ The root goes first, so the stubs and the 404 page exist before any project path
    Both old project paths disappear in the same window.
 3. Merge the base-path pull requests #63 (`ai-pdlc-learning`) and #26 (`onec-ai-guide`) immediately
    after the rename. The course workflow builds with the repository name it sees at that moment, so it
-   publishes under `/ai-pdlc-learning-site/`; the guide publishes under `/onec-ai-guide-site/`.
+   publishes under `/ai-pdlc-learning-site/`; the guide publishes under `/onec-ai-guide-site/`. The new
+   paths start answering after those two deployments, usually within minutes; until then the old stubs
+   send readers to a new path that is not live yet.
 4. Run `node scripts/check-urls.mjs`. It checks the landing, both new sites, the old root stubs and two
    deep old addresses that go through the custom 404 page.
 
