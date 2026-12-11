@@ -1,17 +1,22 @@
 # apolenkov.github.io
 
-Personal page of Alexander Polenkov: a password-protected profile deck and open articles.
-Site: <https://apolenkov.github.io>.
+Landing page of Alexander Polenkov at <https://apolenkov.github.io/>. The landing has three cards:
+the portfolio, the course on analysis with AI agents, and the guide to AI in 1C development.
 
-![Public article on the personal site showing how a task reaches review and merge](docs/media/demo.gif)
+What is published from this repository:
 
-This repository holds only the published build. `index.html` is a
-[StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext; without the password a visitor
-sees the login form and nothing else. Search engines are asked not to index the deck (`robots.txt`
-and a `noindex` meta tag).
+- `/` — the landing with cards to `/portfolio-site/`, `/ai-pdlc-learning-site/` and `/onec-ai-guide-site/`.
+- `portfolio-site/` — staged files of the future `portfolio-site` repository: the password-protected
+  profile deck and the open article. See `MIGRATION.md` for the transfer.
+- `/open-source/`, `/ai-pdlc-learning/`, `/onec-ai-guide/` — small redirect stubs with a meta refresh
+  and a canonical link, so the old addresses keep working after the repositories are renamed.
+- `404.html` and `404.js` — a custom 404 page that keeps a deep old path and sends it to the same path
+  under the new project site.
+- [MIGRATION.md](MIGRATION.md) — the transfer plan, the merge order and the rollback.
+- [scripts/check-urls.mjs](scripts/check-urls.mjs) — old and new addresses with their expected HTTP codes and redirect targets.
 
-Two pages are open to everyone and to search engines: the article <https://apolenkov.github.io/open-source/> and the course map <https://apolenkov.github.io/ai-pdlc-learning/>, which is published from its own repository.
-
-The deck source is private. Its build script generates every file here, so do not edit them by hand.
+The deck source is private. Its build script generates `portfolio-site/index.html`, so do not edit the
+ciphertext by hand. Search engines are asked not to index the deck (`robots.txt` and a `noindex` meta
+tag); the landing and the open article stay indexable.
 
 © 2026 apolenkov. Все права защищены.

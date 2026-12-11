@@ -3,10 +3,17 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { movedUrl } from '../../404.js';
+
 const root = new URL('../../', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, root), 'utf8');
 
-const openPaths = ['/open-source/', '/ai-pdlc-learning/'];
+const cards = ['/portfolio-site/', '/ai-pdlc-learning-site/', '/onec-ai-guide-site/'];
+const redirects = new Map([
+  ['open-source/index.html', 'https://apolenkov.github.io/portfolio-site/open-source/'],
+  ['ai-pdlc-learning/index.html', 'https://apolenkov.github.io/ai-pdlc-learning-site/'],
+  ['onec-ai-guide/index.html', 'https://apolenkov.github.io/onec-ai-guide-site/'],
+]);
 
 type Rule = { allow: boolean; path: string };
 
@@ -41,34 +48,87 @@ function allowed(rules: Rule[], path: string): boolean {
   return best?.allow ?? true;
 }
 
-test('the deck is published only as StatiCrypt ciphertext with noindex', () => {
+const escaped = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('the landing is public, indexable and links exactly the three sites', () => {
   const page = read('index.html');
+  assert.match(page, /<html lang="ru">/);
+  assert.match(page, /<link rel="canonical" href="https:\/\/apolenkov\.github\.io\/">/);
+  assert.doesNotMatch(page, /noindex|staticrypt|http-equiv="refresh"/i);
+  for (const href of cards) assert.match(page, new RegExp(`<a\\b[^>]*\\bhref="${escaped(href)}"`));
+  assert.match(page, /<a\b[^>]*\bhref="\/portfolio-site\/open-source\/"/);
+  // The landing loads nothing from outside and needs no script.
+  assert.doesNotMatch(page, /\ssrc="(https?:)?\/\//i);
+  assert.doesNotMatch(page, /<script\b/i);
+});
+
+test('the profile deck is published only as StatiCrypt ciphertext with noindex', () => {
+  const page = read('portfolio-site/index.html');
   assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(page, /<form id="staticrypt-form"/);
   assert.match(page, /"staticryptEncryptedMsgUniqueVariableName":"[0-9a-f]{1000,}"/);
 });
 
-test('robots.txt keeps the deck closed and the two public pages open', () => {
+test('robots.txt keeps the deck closed and opens the landing, the article and both new sites', () => {
   const groups = robotsGroups(read('robots.txt'));
   assert.ok(groups.has('*'), 'no group for every crawler');
   for (const [agent, rules] of groups) {
     for (const { path } of rules) assert.doesNotMatch(path, /[*$]/, `wildcard in ${path}`);
-    const opened = new Set(rules.filter((rule) => rule.allow).map((rule) => rule.path));
-    assert.deepEqual([...opened].sort(), [...openPaths].sort(), `${agent} opens other paths`);
-    for (const path of ['/', '/index.html']) {
-      assert.equal(allowed(rules, path), false, `${agent} may read ${path}`);
-    }
-    for (const path of openPaths) {
-      assert.equal(allowed(rules, path), true, `${agent} may not read ${path}`);
-    }
+    assert.equal(allowed(rules, '/'), true, `${agent} may not read the landing`);
+    assert.equal(allowed(rules, '/portfolio-site/'), false, `${agent} may read the deck`);
+    assert.equal(allowed(rules, '/portfolio-site/index.html'), false, `${agent} may read the deck`);
+    assert.equal(
+      allowed(rules, '/portfolio-site/open-source/'),
+      true,
+      `${agent} may not read the article`,
+    );
+    for (const path of cards.slice(1)) assert.equal(allowed(rules, path), true, `${agent} may not read ${path}`);
+    for (const path of ['/ai-pdlc-learning/', '/onec-ai-guide/', '/open-source/'])
+      assert.equal(allowed(rules, path), true, `${agent} may not read the redirect at ${path}`);
   }
 });
 
+test('every old address is a noindex redirect stub with a canonical link and a readable fallback', () => {
+  for (const [file, target] of redirects) {
+    const page = read(file);
+    const url = escaped(target);
+    assert.match(page, new RegExp(`<meta http-equiv="refresh" content="0; url=${url}">`), file);
+    assert.match(page, new RegExp(`<link rel="canonical" href="${url}">`), file);
+    assert.match(page, /<meta name="robots" content="noindex">/, file);
+    assert.match(page, new RegExp(`<a href="${url}">`), file);
+    assert.doesNotMatch(page, /<script\b/i, file);
+  }
+});
+
+test('the 404 page keeps deep old paths and sends them to the new sites', () => {
+  const page = read('404.html');
+  assert.match(page, /<meta name="robots" content="noindex">/);
+  assert.match(page, /<script type="module" src="\/404\.js"><\/script>/);
+  assert.match(page, /data-moved="course"/);
+  assert.match(page, /data-moved="guide"/);
+  assert.match(page, /<a href="\/">лендинг<\/a>/);
+
+  assert.equal(movedUrl('/ai-pdlc-learning/ru/'), '/ai-pdlc-learning-site/ru/');
+  assert.equal(movedUrl('/ai-pdlc-learning'), '/ai-pdlc-learning-site');
+  assert.equal(movedUrl('/ai-pdlc-learning/en/language-switch.css'), '/ai-pdlc-learning-site/en/language-switch.css');
+  assert.equal(movedUrl('/onec-ai-guide/practice.html'), '/onec-ai-guide-site/practice.html');
+  assert.equal(movedUrl('/onec-ai-guide/docs/tools.html'), '/onec-ai-guide-site/docs/tools.html');
+  assert.equal(movedUrl('/open-source/'), '/portfolio-site/open-source/');
+  assert.equal(movedUrl('/open-source', '?plain=1', '#первая-часть'), '/portfolio-site/open-source?plain=1#первая-часть');
+  assert.equal(movedUrl('/ai-pdlc-learning-site/ru/'), null);
+  assert.equal(movedUrl('/ai-pdlc-learning-notes/'), null);
+  assert.equal(movedUrl('/unknown/'), null);
+});
+
 test('the open article is indexable, loads nothing from outside and has no plain HTTP link', () => {
-  const page = read('open-source/index.html');
+  const page = read('portfolio-site/open-source/index.html');
   assert.doesNotMatch(page, /<meta\b[^>]*noindex/i);
   assert.match(page, /<html lang="ru">/);
   assert.match(page, /<title>[^<]+<\/title>/);
+  assert.match(
+    page,
+    /<link rel="canonical" href="https:\/\/apolenkov\.github\.io\/portfolio-site\/open-source\/">/,
+  );
   // The browser enforces the policy, so every source in it must be local to the page.
   const policy = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(page)?.[1] ?? '';
   assert.match(policy, /^default-src 'none'(;|$)/);
