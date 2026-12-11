@@ -6,7 +6,12 @@ import { test } from 'node:test';
 const root = new URL('../../', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, root), 'utf8');
 
-const openPaths = ['/open-source/', '/ai-pdlc-learning/'];
+const cards = ['/portfolio-site/', '/ai-pdlc-learning-site/', '/onec-ai-guide-site/'];
+const redirects = new Map([
+  ['open-source/index.html', 'https://apolenkov.github.io/portfolio-site/open-source/'],
+  ['ai-pdlc-learning/index.html', 'https://apolenkov.github.io/ai-pdlc-learning-site/'],
+  ['onec-ai-guide/index.html', 'https://apolenkov.github.io/onec-ai-guide-site/'],
+]);
 
 type Rule = { allow: boolean; path: string };
 
@@ -41,34 +46,69 @@ function allowed(rules: Rule[], path: string): boolean {
   return best?.allow ?? true;
 }
 
-test('the deck is published only as StatiCrypt ciphertext with noindex', () => {
+const escaped = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('the landing is public, indexable and links exactly the three sites', () => {
   const page = read('index.html');
+  assert.match(page, /<html lang="ru">/);
+  assert.match(page, /<link rel="canonical" href="https:\/\/apolenkov\.github\.io\/">/);
+  assert.doesNotMatch(page, /noindex|staticrypt|http-equiv="refresh"/i);
+  const hrefs = [...page.matchAll(/<a\b[^>]*\bclass="card"[^>]*\bhref="([^"]*)"/g)].map(
+    (match) => match[1],
+  );
+  assert.deepEqual(hrefs, cards);
+  // The landing loads nothing from outside and needs no script.
+  assert.doesNotMatch(page, /\ssrc="(https?:)?\/\//i);
+  assert.doesNotMatch(page, /<script\b/i);
+});
+
+test('the profile deck is published only as StatiCrypt ciphertext with noindex', () => {
+  const page = read('portfolio-site/index.html');
   assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(page, /<form id="staticrypt-form"/);
   assert.match(page, /"staticryptEncryptedMsgUniqueVariableName":"[0-9a-f]{1000,}"/);
 });
 
-test('robots.txt keeps the deck closed and the two public pages open', () => {
+test('robots.txt keeps the deck closed and opens the landing, the article and both new sites', () => {
   const groups = robotsGroups(read('robots.txt'));
   assert.ok(groups.has('*'), 'no group for every crawler');
   for (const [agent, rules] of groups) {
     for (const { path } of rules) assert.doesNotMatch(path, /[*$]/, `wildcard in ${path}`);
-    const opened = new Set(rules.filter((rule) => rule.allow).map((rule) => rule.path));
-    assert.deepEqual([...opened].sort(), [...openPaths].sort(), `${agent} opens other paths`);
-    for (const path of ['/', '/index.html']) {
-      assert.equal(allowed(rules, path), false, `${agent} may read ${path}`);
-    }
-    for (const path of openPaths) {
-      assert.equal(allowed(rules, path), true, `${agent} may not read ${path}`);
-    }
+    assert.equal(allowed(rules, '/'), true, `${agent} may not read the landing`);
+    assert.equal(allowed(rules, '/portfolio-site/'), false, `${agent} may read the deck`);
+    assert.equal(allowed(rules, '/portfolio-site/index.html'), false, `${agent} may read the deck`);
+    assert.equal(
+      allowed(rules, '/portfolio-site/open-source/'),
+      true,
+      `${agent} may not read the article`,
+    );
+    for (const path of cards.slice(1)) assert.equal(allowed(rules, path), true, `${agent} may not read ${path}`);
+    for (const path of ['/ai-pdlc-learning/', '/onec-ai-guide/', '/open-source/'])
+      assert.equal(allowed(rules, path), true, `${agent} may not read the redirect at ${path}`);
+  }
+});
+
+test('every old address is a noindex redirect stub with a canonical link and a readable fallback', () => {
+  for (const [file, target] of redirects) {
+    const page = read(file);
+    const url = escaped(target);
+    assert.match(page, new RegExp(`<meta http-equiv="refresh" content="0; url=${url}">`), file);
+    assert.match(page, new RegExp(`<link rel="canonical" href="${url}">`), file);
+    assert.match(page, /<meta name="robots" content="noindex">/, file);
+    assert.match(page, new RegExp(`<a href="${url}">`), file);
+    assert.doesNotMatch(page, /<script\b/i, file);
   }
 });
 
 test('the open article is indexable, loads nothing from outside and has no plain HTTP link', () => {
-  const page = read('open-source/index.html');
+  const page = read('portfolio-site/open-source/index.html');
   assert.doesNotMatch(page, /<meta\b[^>]*noindex/i);
   assert.match(page, /<html lang="ru">/);
   assert.match(page, /<title>[^<]+<\/title>/);
+  assert.match(
+    page,
+    /<link rel="canonical" href="https:\/\/apolenkov\.github\.io\/portfolio-site\/open-source\/">/,
+  );
   // The browser enforces the policy, so every source in it must be local to the page.
   const policy = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(page)?.[1] ?? '';
   assert.match(policy, /^default-src 'none'(;|$)/);
