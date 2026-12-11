@@ -17,7 +17,7 @@ const addresses = [
     label: 'landing (root)',
     path: '/',
     status: 200,
-    contains: '<title>Александр Поленков — сайты</title>',
+    contains: '<title>Александр Поленков. Сайты</title>',
     links: ['/portfolio-site/', '/ai-pdlc-learning-site/', '/onec-ai-guide-site/'],
   },
   {
