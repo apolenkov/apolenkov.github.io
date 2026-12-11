@@ -5,11 +5,13 @@
 //   node scripts/check-urls.mjs
 //
 // Every row is a GET without following redirects. The stubs answer HTTP 200 with a meta refresh, so the
-// expected code stays 200 and the target is read from the page. The root deck moved to /portfolio-site/;
-// the root itself is now the landing and has no stub.
+// expected code stays 200 and the target is read from the page. A deep old path answers with the custom
+// 404 page, whose script keeps the suffix; the same mapping is checked locally before the request.
 const ORIGIN = 'https://apolenkov.github.io';
 
-/** @type {{label: string, path: string, status: number, contains?: string, refresh?: string, canonical?: string, links?: string[]}[]} */
+import { movedUrl } from '../404.js';
+
+/** @type {{label: string, path: string, status: number, contains?: string, refresh?: string, canonical?: string, links?: string[], movedTo?: string}[]} */
 const addresses = [
   {
     label: 'landing (root)',
@@ -64,6 +66,20 @@ const addresses = [
     refresh: `${ORIGIN}/onec-ai-guide-site/`,
     canonical: `${ORIGIN}/onec-ai-guide-site/`,
   },
+  {
+    label: 'course deep (old)',
+    path: '/ai-pdlc-learning/ru/',
+    status: 404,
+    contains: 'data-moved="course"',
+    movedTo: '/ai-pdlc-learning-site/ru/',
+  },
+  {
+    label: 'guide deep (old)',
+    path: '/onec-ai-guide/practice.html',
+    status: 404,
+    contains: 'data-moved="guide"',
+    movedTo: '/onec-ai-guide-site/practice.html',
+  },
 ];
 
 const failures = [];
@@ -96,6 +112,8 @@ for (const address of addresses) {
     );
     if (!canonical.test(body)) problems.push(`missing canonical ${address.canonical}`);
   }
+  if (address.movedTo && movedUrl(address.path) !== address.movedTo)
+    problems.push(`local 404 mapping gives ${movedUrl(address.path)}, expected ${address.movedTo}`);
   for (const link of address.links ?? [])
     if (!new RegExp(`<a\\b[^>]*\\bhref="${link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(body))
       problems.push(`missing card link ${link}`);

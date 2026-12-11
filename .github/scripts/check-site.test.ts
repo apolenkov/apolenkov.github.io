@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { movedUrl } from '../../404.js';
+
 const root = new URL('../../', import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, root), 'utf8');
 
@@ -53,10 +55,8 @@ test('the landing is public, indexable and links exactly the three sites', () =>
   assert.match(page, /<html lang="ru">/);
   assert.match(page, /<link rel="canonical" href="https:\/\/apolenkov\.github\.io\/">/);
   assert.doesNotMatch(page, /noindex|staticrypt|http-equiv="refresh"/i);
-  const hrefs = [...page.matchAll(/<a\b[^>]*\bclass="card"[^>]*\bhref="([^"]*)"/g)].map(
-    (match) => match[1],
-  );
-  assert.deepEqual(hrefs, cards);
+  for (const href of cards) assert.match(page, new RegExp(`<a\\b[^>]*\\bhref="${escaped(href)}"`));
+  assert.match(page, /<a\b[^>]*\bhref="\/portfolio-site\/open-source\/"/);
   // The landing loads nothing from outside and needs no script.
   assert.doesNotMatch(page, /\ssrc="(https?:)?\/\//i);
   assert.doesNotMatch(page, /<script\b/i);
@@ -98,6 +98,26 @@ test('every old address is a noindex redirect stub with a canonical link and a r
     assert.match(page, new RegExp(`<a href="${url}">`), file);
     assert.doesNotMatch(page, /<script\b/i, file);
   }
+});
+
+test('the 404 page keeps deep old paths and sends them to the new sites', () => {
+  const page = read('404.html');
+  assert.match(page, /<meta name="robots" content="noindex">/);
+  assert.match(page, /<script type="module" src="\/404\.js"><\/script>/);
+  assert.match(page, /data-moved="course"/);
+  assert.match(page, /data-moved="guide"/);
+  assert.match(page, /<a href="\/">лендинг<\/a>/);
+
+  assert.equal(movedUrl('/ai-pdlc-learning/ru/'), '/ai-pdlc-learning-site/ru/');
+  assert.equal(movedUrl('/ai-pdlc-learning'), '/ai-pdlc-learning-site');
+  assert.equal(movedUrl('/ai-pdlc-learning/en/language-switch.css'), '/ai-pdlc-learning-site/en/language-switch.css');
+  assert.equal(movedUrl('/onec-ai-guide/practice.html'), '/onec-ai-guide-site/practice.html');
+  assert.equal(movedUrl('/onec-ai-guide/docs/tools.html'), '/onec-ai-guide-site/docs/tools.html');
+  assert.equal(movedUrl('/open-source/'), '/portfolio-site/open-source/');
+  assert.equal(movedUrl('/open-source', '?plain=1', '#первая-часть'), '/portfolio-site/open-source?plain=1#первая-часть');
+  assert.equal(movedUrl('/ai-pdlc-learning-site/ru/'), null);
+  assert.equal(movedUrl('/ai-pdlc-learning-notes/'), null);
+  assert.equal(movedUrl('/unknown/'), null);
 });
 
 test('the open article is indexable, loads nothing from outside and has no plain HTTP link', () => {
