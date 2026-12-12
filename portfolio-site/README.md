@@ -3,7 +3,7 @@
 Personal page of Alexander Polenkov: a password-protected profile deck and open articles.
 Site: <https://apolenkov.github.io/portfolio-site/>.
 
-![Public article on the personal site showing how a task reaches review and merge](docs/media/demo.gif)
+![Public article on the personal site showing how a task reaches review and merge](https://github.com/apolenkov/apolenkov.github.io/releases/download/media-v1/demo.gif)
 
 This repository holds only the published build. `index.html` is a
 [StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext; without the password a visitor
