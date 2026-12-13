@@ -13,7 +13,7 @@ What is published from this repository:
 - `404.html` and `404.js` — a custom 404 page that keeps a deep old path and sends it to the same path
   under the new project site.
 - [MIGRATION.md](MIGRATION.md) — the transfer plan, the merge order and the rollback.
-- [scripts/check-urls.mjs](scripts/check-urls.mjs) — old and new addresses with their expected HTTP codes and redirect targets.
+- [scripts/check-urls.ts](scripts/check-urls.ts) — old and new addresses with their expected HTTP codes and redirect targets.
 
 The deck source is private. Its build script generates `portfolio-site/index.html`, so do not edit the
 ciphertext by hand. Search engines are asked not to index the deck (`robots.txt` and a `noindex` meta

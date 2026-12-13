@@ -35,7 +35,7 @@ same path under the new project site.
    preserves the query string and the fragment.
 5. `robots.txt` opens the landing and both new project sites, allows the article under
    `/portfolio-site/open-source/`, and keeps the deck at `/portfolio-site/` closed to crawlers.
-6. `scripts/check-urls.mjs` lists every old and new address with the expected HTTP code, the expected
+6. `scripts/check-urls.ts` lists every old and new address with the expected HTTP code, the expected
    redirect target and a page marker. Deep old addresses are checked against the custom 404 page.
 
 ## Merge order
@@ -55,7 +55,7 @@ The root goes first, so the stubs and the 404 page exist before any project path
    publishes under `/ai-pdlc-learning-site/`; the guide publishes under `/onec-ai-guide-site/`. The new
    paths start answering after those two deployments, usually within minutes; until then the old stubs
    send readers to a new path that is not live yet.
-4. Run `node scripts/check-urls.mjs`. It checks the landing, both new sites, the old root stubs and two
+4. Run `node scripts/check-urls.ts`. It checks the landing, both new sites, the old root stubs and two
    deep old addresses that go through the custom 404 page.
 
 Do not merge #63 or #26 before the rename: their builds would publish the new absolute paths while
@@ -82,7 +82,7 @@ The `portfolio-site/` folder is a ready repository snapshot, not a second copy o
 
 ## Checks
 
-`node scripts/check-urls.mjs` runs after the renames. Every row lists the expected status and, for a
+`node scripts/check-urls.ts` runs after the renames. Every row lists the expected status and, for a
 stub, the expected meta-refresh target. Deep old rows expect the custom 404 page and match the same
 prefix mapping locally before the request. The script fails on the first mismatch and prints the
 response body excerpt.

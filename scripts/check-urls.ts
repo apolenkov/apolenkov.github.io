@@ -2,7 +2,7 @@
 // Old and new public addresses after the repository renames. Run after the coordinator renames
 // ai-pdlc-learning and onec-ai-guide and creates portfolio-site:
 //
-//   node scripts/check-urls.mjs
+//   node scripts/check-urls.ts
 //
 // Every row is a GET without following redirects. The stubs answer HTTP 200 with a meta refresh, so the
 // expected code stays 200 and the target is read from the page. A deep old path answers with the custom
@@ -11,8 +11,18 @@ const ORIGIN = 'https://apolenkov.github.io';
 
 import { movedUrl } from '../404.js';
 
-/** @type {{label: string, path: string, status: number, contains?: string, refresh?: string, canonical?: string, links?: string[], movedTo?: string}[]} */
-const addresses = [
+type Address = {
+  label: string;
+  path: string;
+  status: number;
+  contains?: string;
+  refresh?: string;
+  canonical?: string;
+  links?: string[];
+  movedTo?: string;
+};
+
+const addresses: Address[] = [
   {
     label: 'landing (root)',
     path: '/',
@@ -82,11 +92,11 @@ const addresses = [
   },
 ];
 
-const failures = [];
+const failures: string[] = [];
 
 for (const address of addresses) {
   const url = new URL(address.path, ORIGIN);
-  let response;
+  let response: Response;
   try {
     response = await fetch(url, { redirect: 'manual' });
   } catch (error) {
@@ -95,7 +105,7 @@ for (const address of addresses) {
     continue;
   }
   const body = await response.text();
-  const problems = [];
+  const problems: string[] = [];
   if (response.status !== address.status)
     problems.push(`status ${response.status}, expected ${address.status}`);
   if (address.contains && !body.includes(address.contains))
