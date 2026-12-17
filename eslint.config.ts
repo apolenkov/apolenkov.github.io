@@ -16,6 +16,12 @@ const MAX_PARAMS = 3;
 const IGNORED_MAGIC_NUMBERS = [-1, 0, 1, 2];
 const DUPLICATE_STRING_THRESHOLD = 3;
 const LATIN_IDENTIFIER = "^[A-Za-z_$][A-Za-z0-9_$]*$";
+const namedExport = { selector: "ExportDefaultDeclaration", message: "Use a named export." };
+const namedColor = {
+  selector:
+    ":matches(FunctionDeclaration, ArrowFunctionExpression) Literal[value=/^#[0-9a-fA-F]{3,8}$/]",
+  message: "Use a named constant for colors.",
+};
 
 // Comments are in English: Cyrillic is an error unless the comment carries an allow-cyrillic reason.
 const ENGLISH_COMMENTS: Linter.RuleEntry = [
@@ -108,6 +114,7 @@ export default defineConfig([
       "security/detect-pseudoRandomBytes": "error",
       "simple-import-sort/imports": "error",
       "simple-import-sort/exports": "error",
+      "no-restricted-syntax": ["error", namedExport, namedColor],
       "@typescript-eslint/no-magic-numbers": [
         "error",
         { ignore: IGNORED_MAGIC_NUMBERS, ignoreArrayIndexes: true },
@@ -122,5 +129,26 @@ export default defineConfig([
     languageOptions: { sourceType: "module", globals: globals.browser },
     linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: "error" },
     rules: { "sonarjs/comment-regex": ENGLISH_COMMENTS },
+  },
+  {
+    files: ["**/*.test.ts"],
+    rules: {
+      "sonarjs/no-exclusive-tests": "error",
+      "sonarjs/no-skipped-tests": "error",
+      "sonarjs/no-duplicate-test-title": "error",
+      "sonarjs/no-empty-test-title": "error",
+      "sonarjs/no-trivial-assertions": "error",
+      "sonarjs/inverted-assertion-arguments": "error",
+      "sonarjs/no-incomplete-assertions": "error",
+      "sonarjs/assertions-in-test-cases": "error",
+      "sonarjs/async-test-assertions": "error",
+      "sonarjs/no-incompatible-assertion-types": "error",
+      "sonarjs/hooks-before-test-cases": "error",
+    },
+  },
+  {
+    files: ["eslint.config.ts", "knip.ts", ".dependency-cruiser.ts", "prettier.config.ts"],
+    // Config loaders require a default export; color literals still need names.
+    rules: { "no-restricted-syntax": ["error", namedColor] },
   },
 ]);

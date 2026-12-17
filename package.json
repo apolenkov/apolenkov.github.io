@@ -10,7 +10,7 @@
   "scripts": {
     "check": "npm test",
     "test": "npm run typecheck && npm run lint && npm run format && npm run spell && npm run ls-lint && npm run layers && npm run unused && npm run copies && npm run test:unit",
-    "test:unit": "node --test .github/scripts/check-site.test.ts",
+    "test:unit": "node --test --experimental-test-coverage --test-coverage-include=404.js --test-coverage-include=\"scripts/**/*.ts\" --test-coverage-include-all --test-coverage-lines=15 .github/scripts/check-site.test.ts",
     "typecheck": "node node_modules/typescript-compiler/bin/tsc -p tsconfig.json --pretty false",
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --check \"**/*.{ts,mts,js,mjs,json,yml,yaml}\"",
@@ -19,15 +19,17 @@
     "layers": "depcruise --config .dependency-cruiser.ts . .github/scripts",
     "ls-lint": "ls-lint",
     "unused": "knip --no-progress",
-    "copies": "jscpd --format typescript,javascript --min-lines 8 --min-tokens 30 --threshold 0 --reporters console ."
+    "copies": "jscpd --format typescript,javascript --min-lines 8 --min-tokens 30 --threshold 0 --reporters console .",
+    "hooks:install": "lefthook install",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@ls-lint/ls-lint": "2.3.2",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "cspell": "10.7.0",
     "dependency-cruiser": "18.9.1",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "eslint-plugin-functional": "10.0.1",
     "eslint-plugin-security": "4.2.1",
     "eslint-plugin-simple-import-sort": "14.0.0",
@@ -35,8 +37,9 @@
     "globals": "17.15.0",
     "jiti": "2.7.0",
     "jscpd": "5.4.3",
-    "knip": "6.54.0",
-    "prettier": "3.10.2",
+    "knip": "6.56.0",
+    "lefthook": "2.3.2",
+    "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-compiler": "npm:typescript@7.0.2",
     "typescript-eslint": "8.75.0"
