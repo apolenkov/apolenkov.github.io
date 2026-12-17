@@ -15,11 +15,11 @@
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --check \"**/*.{ts,mts,js,mjs,json,yml,yaml}\"",
     "format:write": "prettier --write \"**/*.{ts,mts,js,mjs,json,yml,yaml}\"",
-    "spell": "cspell --no-progress --no-summary \"**/*.ts\"",
-    "layers": "depcruise --config .dependency-cruiser.ts scripts .github/scripts",
+    "spell": "cspell --no-progress --no-summary \"**/*.{ts,js}\"",
+    "layers": "depcruise --config .dependency-cruiser.ts . .github/scripts",
     "ls-lint": "ls-lint",
     "unused": "knip --no-progress",
-    "copies": "jscpd --format typescript --min-lines 8 --min-tokens 30 --threshold 0 --reporters console ."
+    "copies": "jscpd --format typescript,javascript --min-lines 8 --min-tokens 30 --threshold 0 --reporters console ."
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

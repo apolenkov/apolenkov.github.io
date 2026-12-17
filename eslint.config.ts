@@ -1,5 +1,6 @@
 // ESLint for the repository: TypeScript checked by type, strict rules, security and Latin identifiers.
 import js from "@eslint/js";
+import type { Linter } from "eslint";
 import { defineConfig } from "eslint/config";
 import functional from "eslint-plugin-functional";
 import security from "eslint-plugin-security";
@@ -15,6 +16,15 @@ const MAX_PARAMS = 3;
 const IGNORED_MAGIC_NUMBERS = [-1, 0, 1, 2];
 const DUPLICATE_STRING_THRESHOLD = 3;
 const LATIN_IDENTIFIER = "^[A-Za-z_$][A-Za-z0-9_$]*$";
+
+// Comments are in English: Cyrillic is an error unless the comment carries an allow-cyrillic reason.
+const ENGLISH_COMMENTS: Linter.RuleEntry = [
+  "error",
+  {
+    regularExpression: "^(?!.*allow-cyrillic: \\S)[\\s\\S]*[\\u0400-\\u04FF]",
+    message: "Comments must be in English; Cyrillic is allowed only with an allow-cyrillic reason.",
+  },
+];
 
 export default defineConfig([
   {
@@ -60,15 +70,7 @@ export default defineConfig([
         { "ts-ignore": true, "ts-nocheck": true, "ts-expect-error": true, "ts-check": false },
       ],
       "no-warning-comments": ["error", { terms: ["prettier-ignore"], location: "anywhere" }],
-      // Comments are in English: Cyrillic is an error unless the comment carries an allow-cyrillic reason.
-      "sonarjs/comment-regex": [
-        "error",
-        {
-          regularExpression: "^(?!.*allow-cyrillic: \\S)[\\s\\S]*[\\u0400-\\u04FF]",
-          message:
-            "Comments must be in English; Cyrillic is allowed only with an allow-cyrillic reason.",
-        },
-      ],
+      "sonarjs/comment-regex": ENGLISH_COMMENTS,
       "@typescript-eslint/no-floating-promises": [
         "error",
         {
@@ -116,6 +118,9 @@ export default defineConfig([
   {
     files: ["**/*.js"],
     extends: [js.configs.recommended],
+    plugins: { sonarjs },
     languageOptions: { sourceType: "module", globals: globals.browser },
+    linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: "error" },
+    rules: { "sonarjs/comment-regex": ENGLISH_COMMENTS },
   },
 ]);
