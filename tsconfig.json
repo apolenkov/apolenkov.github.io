@@ -23,5 +23,5 @@
     "verbatimModuleSyntax": true,
     "types": ["node"]
   },
-  "include": ["*.ts", "scripts/**/*.ts", ".github/scripts/**/*.ts"]
+  "include": ["*.ts", "scripts/**/*.ts", ".github/scripts/**/*.ts", ".dependency-cruiser.ts"]
 }
