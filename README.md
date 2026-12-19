@@ -3,6 +3,8 @@
 Landing page of Alexander Polenkov at <https://apolenkov.github.io/>. The landing has three cards:
 the portfolio, the course on analysis with AI agents, and the guide to AI in 1C development.
 
+## Contents
+
 What is published from this repository:
 
 - `/` — the landing with cards to `/portfolio-site/`, `/ai-pdlc-learning-site/` and `/onec-ai-guide-site/`.
@@ -18,5 +20,18 @@ What is published from this repository:
 The deck source is private. Its build script generates `portfolio-site/index.html`, so do not edit the
 ciphertext by hand. Search engines are asked not to index the deck (`robots.txt` and a `noindex` meta
 tag); the landing and the open article stay indexable.
+
+## Running checks
+
+With Node.js 26 or newer, install the tools and run the same suite that CI runs on every
+pull request:
+
+```sh
+npm ci
+npm run check
+```
+
+Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md); security reports go to
+[SECURITY.md](SECURITY.md).
 
 © 2026 apolenkov. Все права защищены.
