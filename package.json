@@ -9,7 +9,8 @@
   },
   "scripts": {
     "check": "npm test",
-    "test": "npm run typecheck && npm run lint && npm run format && npm run spell && npm run ls-lint && npm run layers && npm run unused && npm run copies && npm run test:unit",
+    "test": "npm run standards:check && npm run typecheck && npm run lint && npm run format && npm run spell && npm run ls-lint && npm run layers && npm run unused && npm run copies && npm run test:unit",
+    "standards:check": "node standards/verify-hash.ts",
     "test:unit": "node --test --experimental-test-coverage --test-coverage-include=404.js --test-coverage-include=\"scripts/**/*.ts\" --test-coverage-include-all --test-coverage-lines=15 .github/scripts",
     "typecheck": "node node_modules/typescript-compiler/bin/tsc -p tsconfig.json --pretty false",
     "lint": "eslint --max-warnings 0 .",
@@ -19,7 +20,7 @@
     "layers": "depcruise --config .dependency-cruiser.ts . .github/scripts",
     "ls-lint": "ls-lint",
     "unused": "knip --no-progress",
-    "copies": "jscpd --format typescript,javascript --min-lines 8 --min-tokens 30 --threshold 0 --reporters console .",
+    "copies": "jscpd --config standards/jscpd.json --format typescript,javascript --reporters console .",
     "hooks:install": "lefthook install",
     "prepare": "lefthook install"
   },
