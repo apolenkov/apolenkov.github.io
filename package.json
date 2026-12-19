@@ -10,7 +10,7 @@
   "scripts": {
     "check": "npm test",
     "test": "npm run typecheck && npm run lint && npm run format && npm run spell && npm run ls-lint && npm run layers && npm run unused && npm run copies && npm run test:unit",
-    "test:unit": "node --test --experimental-test-coverage --test-coverage-include=404.js --test-coverage-include=\"scripts/**/*.ts\" --test-coverage-include-all --test-coverage-lines=15 .github/scripts/check-site.test.ts",
+    "test:unit": "node --test --experimental-test-coverage --test-coverage-include=404.js --test-coverage-include=\"scripts/**/*.ts\" --test-coverage-include-all --test-coverage-lines=15 .github/scripts",
     "typecheck": "node node_modules/typescript-compiler/bin/tsc -p tsconfig.json --pretty false",
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --check \"**/*.{ts,mts,js,mjs,json,yml,yaml}\"",

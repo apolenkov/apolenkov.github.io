@@ -22,7 +22,18 @@ export function movedUrl(pathname, search = "", hash = "") {
   return path === null ? null : `${path}${search}${hash}`;
 }
 
+/**
+ * Replace the browser location when the path moved.
+ * @param {{ pathname: string, search: string, hash: string }} location The current location parts.
+ * @param {(target: string) => void} replace Replaces the current browser location.
+ * @returns {string | null} The target passed to replace, or null when the path did not move.
+ */
+export function redirectLocation(location, replace) {
+  const target = movedUrl(location.pathname, location.search, location.hash);
+  if (target !== null) replace(target);
+  return target;
+}
+
 if (typeof window !== "undefined") {
-  const target = movedUrl(window.location.pathname, window.location.search, window.location.hash);
-  if (target !== null) window.location.replace(target);
+  redirectLocation(window.location, (target) => window.location.replace(target));
 }
