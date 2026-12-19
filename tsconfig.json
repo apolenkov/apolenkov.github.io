@@ -1,27 +1,17 @@
 {
+  "extends": "./standards/tsconfig-base.json",
   "compilerOptions": {
-    "target": "ES2024",
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "noEmit": true,
     "skipLibCheck": true,
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "noImplicitReturns": true,
-    "noUncheckedSideEffectImports": true,
-    "allowUnreachableCode": false,
-    "allowUnusedLabels": false,
-    "allowImportingTsExtensions": true,
     "allowJs": true,
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["*.ts", "scripts/**/*.ts", ".github/scripts/**/*.ts", ".dependency-cruiser.ts"]
+  "include": [
+    "*.ts",
+    "scripts/**/*.ts",
+    ".github/scripts/**/*.ts",
+    ".dependency-cruiser.ts",
+    "standards/**/*.ts"
+  ]
 }
