@@ -17,6 +17,16 @@ const ENGLISH_COMMENTS: Linter.RuleEntry = [
 ];
 
 export default defineConfig([
+  {
+    files: ["**/*.{ts,js,mjs}"],
+    ignores: ["**/*.test.{ts,js,mjs}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["**/*.test.ts", "**/*.test.js", "**/*.test.mjs"] }] },
+      ],
+    },
+  },
   // The hash-pinned copies in standards/ follow only the shared rules they were released with.
   ...standardEslintConfig({ rootDir: import.meta.dirname }),
   {

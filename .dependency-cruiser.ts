@@ -14,8 +14,8 @@ const config: IConfiguration = {
       name: "code-without-tests",
       severity: "error",
       comment: "Working code does not import a test.",
-      from: { pathNot: String.raw`\.test\.ts$` },
-      to: { path: String.raw`\.test\.ts$` },
+      from: { pathNot: String.raw`\.test\.(?:ts|m?js)$` },
+      to: { path: String.raw`\.test\.(?:ts|m?js)$` },
     },
   ],
   options: {
