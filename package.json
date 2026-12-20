@@ -5,7 +5,7 @@
   "description": "Landing page, redirects and published file checks of apolenkov.github.io",
   "type": "module",
   "engines": {
-    "node": ">=26"
+    "node": ">=26.7.0"
   },
   "scripts": {
     "check": "npm test",
