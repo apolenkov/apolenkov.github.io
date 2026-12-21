@@ -1,0 +1,139 @@
+// Unit tests of the address check: expected pages pass, every kind of mismatch is reported.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import {
+  type Address,
+  addresses,
+  bodyProblems,
+  checkAddress,
+  checkAll,
+  type Io,
+} from "./check-urls.ts";
+
+const HTTP_OK = 200;
+const HTTP_NOT_FOUND = 404;
+const HTTP_MOVED = 301;
+
+/** A page body that carries every marker the address expects. */
+const bodyFor = (address: Address): string =>
+  [
+    address.contains ?? "",
+    address.refresh === undefined
+      ? ""
+      : `<meta http-equiv="refresh" content="0; url=${address.refresh}">`,
+    address.canonical === undefined ? "" : `<link rel="canonical" href="${address.canonical}">`,
+    ...(address.links ?? []).map((link) => `<a class="card" href="${link}">card</a>`),
+  ].join("\n");
+
+const pageFor = (address: Address): Response =>
+  new Response(bodyFor(address), { status: address.status });
+
+/** An Io that answers from a table of paths and keeps the printed lines. */
+const fakeIo = (pages: Map<string, () => Response>): Io & { lines: string[] } => {
+  const lines: string[] = [];
+  return {
+    lines,
+    fetch: (url) => {
+      const page = pages.get(url.pathname);
+      return page === undefined
+        ? Promise.reject(new Error(`no page for ${url.pathname}`))
+        : Promise.resolve(page());
+    },
+    log: (line) => {
+      lines.push(line);
+    },
+  };
+};
+
+const sitePages = (): Map<string, () => Response> =>
+  new Map(addresses.map((address) => [address.path, () => pageFor(address)]));
+
+const find = (label: string): Address => {
+  const address = addresses.find((item) => item.label === label);
+  assert.ok(address, `address ${label} exists`);
+  return address;
+};
+
+test("every address finds no problem in the page it expects", () => {
+  for (const address of addresses) {
+    assert.deepEqual(bodyProblems(address, pageFor(address), bodyFor(address)), [], address.label);
+  }
+});
+
+test("a wrong status code is reported with both codes", () => {
+  const address = find("landing (root)");
+  const response = new Response("", { status: HTTP_MOVED });
+  assert.ok(bodyProblems(address, response, bodyFor(address)).includes("status 301, expected 200"));
+});
+
+test("a missing marker, refresh, canonical link and card link are each reported", () => {
+  const landing = find("landing (root)");
+  const stub = find("course (old)");
+  const ok = new Response("", { status: HTTP_OK });
+  assert.deepEqual(bodyProblems(landing, ok, ""), [
+    `missing marker ${JSON.stringify(landing.contains)}`,
+    "missing card link /portfolio-site/",
+    "missing card link /ai-pdlc-learning-site/",
+    "missing card link /onec-ai-guide-site/",
+  ]);
+  assert.deepEqual(bodyProblems(stub, ok, ""), [
+    `missing meta refresh to ${String(stub.refresh)}`,
+    `missing canonical ${String(stub.canonical)}`,
+  ]);
+});
+
+test("a refresh to another address does not pass as the expected one", () => {
+  const stub = find("guide (old)");
+  const body = bodyFor(stub).replace("onec-ai-guide-site/", "elsewhere/");
+  const problems = bodyProblems(stub, pageFor(stub), body);
+  assert.ok(problems.includes(`missing meta refresh to ${String(stub.refresh)}`));
+});
+
+test("deep old paths map to the new site the same way as the 404 page", () => {
+  const deep = addresses.filter((address) => address.movedTo !== undefined);
+  assert.equal(deep.length, 2);
+  for (const address of deep) {
+    assert.equal(address.status, HTTP_NOT_FOUND);
+    assert.deepEqual(bodyProblems(address, pageFor(address), bodyFor(address)), []);
+  }
+  const wrong: Address = { ...find("course deep (old)"), movedTo: "/somewhere/" };
+  assert.deepEqual(bodyProblems(wrong, pageFor(wrong), bodyFor(wrong)), [
+    "local 404 mapping gives /ai-pdlc-learning-site/ru/, expected /somewhere/",
+  ]);
+});
+
+test("checkAll passes every address of a site that serves the expected pages", async () => {
+  const io = fakeIo(sitePages());
+  assert.deepEqual(await checkAll(addresses, io), []);
+  assert.equal(
+    io.lines.at(-1),
+    `\n${String(addresses.length)}/${String(addresses.length)} addresses are as expected`,
+  );
+  assert.ok(io.lines.some((line) => line.includes("-> /ai-pdlc-learning-site/")));
+});
+
+test("checkAll returns one failure line per broken address", async () => {
+  const pages = sitePages();
+  pages.set("/", () => new Response("", { status: HTTP_NOT_FOUND }));
+  pages.delete("/onec-ai-guide/");
+  const io = fakeIo(pages);
+  const failures = await checkAll(addresses, io);
+  assert.equal(failures.length, 2);
+  assert.ok(
+    (failures[0] ?? "").startsWith("landing (root): https://apolenkov.github.io/ — status 404"),
+  );
+  assert.match(failures[1] ?? "", /^guide \(old\): .* — no page for \/onec-ai-guide\/$/);
+});
+
+test("a fetch that fails gives a failure line with its message", async () => {
+  const io: Io = {
+    fetch: () => Promise.reject(new Error("offline")),
+    log: () => undefined,
+  };
+  const failure = await checkAddress(find("deck (was the root)"), io);
+  assert.equal(
+    failure,
+    "deck (was the root): https://apolenkov.github.io/portfolio-site/ — offline",
+  );
+});

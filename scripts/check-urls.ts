@@ -16,7 +16,7 @@ const STATUS_WIDTH = 3;
 const LABEL_WIDTH = 20;
 const BODY_PREVIEW_LENGTH = 300;
 
-interface Address {
+export interface Address {
   label: string;
   path: string;
   status: number;
@@ -27,7 +27,7 @@ interface Address {
   movedTo?: string;
 }
 
-const addresses: Address[] = [
+export const addresses: readonly Address[] = [
   {
     label: "landing (root)",
     path: "/",
@@ -138,7 +138,7 @@ const linkProblems = (address: Address, body: string): string[] =>
       : [`missing card link ${link}`],
   );
 
-const bodyProblems = (address: Address, response: Response, body: string): string[] =>
+export const bodyProblems = (address: Address, response: Response, body: string): string[] =>
   [
     statusProblem(address, response),
     containsProblem(address, body),
@@ -151,14 +151,31 @@ const bodyProblems = (address: Address, response: Response, body: string): strin
 const targetSuffix = (address: Address): string =>
   address.refresh === undefined ? "" : ` -> ${new URL(address.refresh).pathname}`;
 
-const checkAddress = async (address: Address): Promise<string | undefined> => {
+/** Network access and output of a run; tests pass their own. */
+export interface Io {
+  fetch: (url: URL, init: RequestInit) => Promise<Response>;
+  log: (line: string) => void;
+}
+
+const defaultIo: Io = {
+  fetch: (url, init) => fetch(url, init),
+  log: (line) => {
+    console.log(line);
+  },
+};
+
+/** Requests one address and returns its failure line, or undefined when it is as expected. */
+export const checkAddress = async (
+  address: Address,
+  io: Io = defaultIo,
+): Promise<string | undefined> => {
   const url = new URL(address.path, ORIGIN);
   let response: Response;
   try {
-    response = await fetch(url, { redirect: "manual" });
+    response = await io.fetch(url, { redirect: "manual" });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.log(
+    io.log(
       `FAIL ${String(address.status).padEnd(STATUS_WIDTH)} ${address.label.padEnd(LABEL_WIDTH)} ${url.href}`,
     );
     return `${address.label}: ${url.href} — ${message}`;
@@ -166,29 +183,38 @@ const checkAddress = async (address: Address): Promise<string | undefined> => {
   const body = await response.text();
   const problems = bodyProblems(address, response, body);
   if (problems.length > 0) {
-    console.log(
+    io.log(
       `FAIL ${String(response.status)}   ${address.label.padEnd(LABEL_WIDTH)} ${url.href} — ${problems.join("; ")}`,
     );
-    console.log(body.slice(0, BODY_PREVIEW_LENGTH).replace(/\s+/g, " "));
+    io.log(body.slice(0, BODY_PREVIEW_LENGTH).replace(/\s+/g, " "));
     return `${address.label}: ${url.href} — ${problems.join("; ")}`;
   }
-  console.log(
+  io.log(
     `ok   ${String(response.status)}   ${address.label.padEnd(LABEL_WIDTH)} ${url.href}${targetSuffix(address)}`,
   );
   return undefined;
 };
 
-const failures: string[] = [];
+/** Checks the addresses one by one, prints the summary and returns the failure lines. */
+export const checkAll = async (
+  list: readonly Address[] = addresses,
+  io: Io = defaultIo,
+): Promise<string[]> => {
+  const failures: string[] = [];
+  for (const address of list) {
+    const failure = await checkAddress(address, io);
+    if (failure !== undefined) failures.push(failure);
+  }
+  io.log(
+    `\n${String(list.length - failures.length)}/${String(list.length)} addresses are as expected`,
+  );
+  return failures;
+};
 
-for (const address of addresses) {
-  const failure = await checkAddress(address);
-  if (failure !== undefined) failures.push(failure);
-}
-
-console.log(
-  `\n${String(addresses.length - failures.length)}/${String(addresses.length)} addresses are as expected`,
-);
-if (failures.length > 0) {
-  console.error(failures.join("\n"));
-  process.exitCode = 1;
+if (import.meta.main) {
+  const failures = await checkAll();
+  if (failures.length > 0) {
+    console.error(failures.join("\n"));
+    process.exitCode = 1;
+  }
 }
