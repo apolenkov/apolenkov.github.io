@@ -17,7 +17,7 @@ pre-commit:
     types:
       run: npm run typecheck
     standards:
-      run: npm run standards:check
+      run: npm run standards:verify
     ls-lint:
       run: npm run ls-lint
 # Pre-push hook: the same checks as npm test.
@@ -41,7 +41,7 @@ pre-push:
         jobs:
           - name: standards
             files: echo package.json
-            run: ": {files} && node --run standards:check"
+            run: ": {files} && node --run standards:verify"
           - name: types
             files: echo package.json
             run: ": {files} && node --run typecheck"

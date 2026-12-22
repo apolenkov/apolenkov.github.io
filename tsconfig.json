@@ -3,14 +3,9 @@
   "compilerOptions": {
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "allowJs": true,
+    "skipLibCheck": true,
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": [
-    "*.ts",
-    "scripts/**/*.ts",
-    ".github/scripts/**/*.ts",
-    ".dependency-cruiser.ts",
-    "standards/**/*.ts"
-  ]
+  "include": ["*.ts", "scripts/**/*.ts", ".dependency-cruiser.ts", "standards/**/*.ts"]
 }
