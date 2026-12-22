@@ -1,11 +1,11 @@
-// Contract of the published files. Node.js only, no packages: node --test .github/scripts/check-site.test.ts
+// Contract of the published files. Node.js only, no packages: node --test scripts/check-site.test.ts
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { movedUrl } from "../../404.js";
+import { movedUrl } from "../404.js";
 
-const root = new URL("../../", import.meta.url);
+const root = new URL("../", import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, root), "utf8");
 
 const cards = ["/portfolio-site/", "/ai-pdlc-learning-site/", "/onec-ai-guide-site/"];

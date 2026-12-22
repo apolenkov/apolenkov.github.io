@@ -1,9 +1,9 @@
 // Unit tests of the 404 redirect module: the moved-path mapping and the browser entry point.
-// node --test .github/scripts/redirect.test.ts
+// node --test scripts/redirect.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { movedPath, movedUrl, redirectLocation } from "../../404.js";
+import { movedPath, movedUrl, redirectLocation } from "../404.js";
 
 const locationOf = (
   pathname: string,

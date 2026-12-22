@@ -10,6 +10,7 @@ every visitor of the domain, so keep them small, reviewed and covered by the che
 - `404.html` and `404.js` — the custom 404 page that keeps deep old paths working.
 - `portfolio-site/index.html` — StatiCrypt ciphertext generated elsewhere; never hand-edit it.
 - `scripts/check-urls.ts` — old and new public addresses with their expected responses.
+- `scripts/*.test.ts` — tests of the published files, the 404 redirect and the address check.
 
 ## Running the checks
 
@@ -28,7 +29,7 @@ separate CI job scans the files for secrets with gitleaks (`.gitleaks.toml`).
 ## Proposing a change
 
 1. Branch from `main` and keep one change per branch.
-2. Update the tests that describe the published files (`.github/scripts`) together with the files.
+2. Update the tests that describe the published files (`scripts/*.test.ts`) together with the files.
 3. Write commit titles as Conventional Commits: `type(scope)!: description`, for example
    `fix(404): keep a deep old path in the redirect`.
 4. Open a pull request; CI must be green before the change is merged.
