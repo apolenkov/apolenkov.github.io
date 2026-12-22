@@ -2,7 +2,6 @@
 import type { KnipConfig } from "knip";
 
 const config: KnipConfig = {
-  entry: ["scripts/check-urls.ts"],
   project: ["**/*.ts"],
 };
 

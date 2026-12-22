@@ -21,8 +21,7 @@ pre-commit:
     ls-lint:
       run: npm run ls-lint
 # Pre-push hook: the same checks as npm test.
-# Fast independent steps run in parallel, tests go in a separate group after them,
-# so the load does not break print-sensitive tests.
+# Fast independent steps run in parallel, tests go in a separate group after them.
 pre-push:
   # Lefthook skips every job when the push file list is empty (for example, the branch
   # upstream is HEAD while pushing that same tip to another target). Full jobs set
