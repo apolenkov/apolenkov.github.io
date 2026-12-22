@@ -1,21 +1,17 @@
-// Rules of module dependencies for dependency-cruiser: no import cycles and test boundaries.
+// Rules of module dependencies for dependency-cruiser: the shared rules and no cycles through types.
 import type { IConfiguration } from "dependency-cruiser";
+
+import { standardLayerRules } from "./standards/layout.ts";
 
 const config: IConfiguration = {
   forbidden: [
+    ...standardLayerRules,
     {
-      name: "no-circular",
+      name: "no-type-cycles",
       severity: "error",
-      comment: "Modules form no dependency cycles.",
+      comment: "Stricter than the standard: modules form no cycles, not even through types.",
       from: {},
       to: { circular: true },
-    },
-    {
-      name: "code-without-tests",
-      severity: "error",
-      comment: "Working code does not import a test.",
-      from: { pathNot: String.raw`\.test\.(?:ts|m?js)$` },
-      to: { path: String.raw`\.test\.(?:ts|m?js)$` },
     },
   ],
   options: {

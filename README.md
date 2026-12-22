@@ -15,7 +15,7 @@ What is published from this repository:
   and a canonical link, so the old addresses keep working.
 - `404.html` and `404.js` — a custom 404 page that keeps a deep old path and sends it to the same path
   under the new project site.
-- `standards/` — a hash-pinned copy of the shared code standard; `npm run standards:check` verifies
+- `standards/` — a hash-pinned copy of the shared code standard; `npm run standards:verify` verifies
   the copies against `standards/version.json` before the other checks run.
 - [scripts/check-urls.ts](scripts/check-urls.ts) — old and new addresses with their expected HTTP codes
   and redirect targets.

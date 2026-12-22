@@ -3,6 +3,7 @@
   "compilerOptions": {
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "allowJs": true,
+    "skipLibCheck": true,
     "resolveJsonModule": true,
     "types": ["node"]
   },

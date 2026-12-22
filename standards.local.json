@@ -1,0 +1,6 @@
+{
+  "profile": "site",
+  "tsconfig": {
+    "skipLibCheck": "We do not edit dependency .d.ts files: eslint-plugin-project-structure/dist/index.d.ts fails with TS2307. The repository has no .d.ts files of its own."
+  }
+}
