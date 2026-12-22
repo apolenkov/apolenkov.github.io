@@ -1,6 +1,6 @@
 # apolenkov.github.io
 
-Landing page of Alexander Polenkov at <https://apolenkov.github.io/>. The landing has three cards:
+Landing page published at <https://apolenkov.github.io/>. The landing has three cards:
 the portfolio, the course on analysis with AI agents, and the guide to AI in 1C development.
 
 ## Contents
@@ -33,7 +33,18 @@ npm ci
 npm run check
 ```
 
+`npm run check` runs the copied standard's hash check, types, lint, formatting, spelling, file
+naming, module layers, unused exports, duplicate code and unit tests with coverage floors. CI also
+scans the files for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) and the rules in
+`.gitleaks.toml`; to run the same scan locally:
+
+```sh
+gitleaks dir --config .gitleaks.toml --redact .
+```
+
 Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md); security reports go to
 [SECURITY.md](SECURITY.md).
 
-© 2026 apolenkov. Все права защищены.
+## License
+
+MIT, see [LICENSE](LICENSE).

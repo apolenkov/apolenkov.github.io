@@ -22,7 +22,8 @@ npm run check
 
 The same suite runs on every pull request. It covers the copied shared standard under
 `standards/` (verified against `standards/version.json` hashes), types, lint, formatting, spelling,
-file naming, module layers, unused exports, duplicate code and unit tests with coverage.
+file naming, module layers, unused exports, duplicate code and unit tests with coverage. A
+separate CI job scans the files for secrets with gitleaks (`.gitleaks.toml`).
 
 ## Proposing a change
 
