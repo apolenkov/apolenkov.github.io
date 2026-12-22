@@ -8,8 +8,9 @@ the portfolio, the course on analysis with AI agents, and the guide to AI in 1C 
 What is published from this repository:
 
 - `/` — the landing with cards to `/portfolio-site/`, `/ai-pdlc-learning-site/` and `/onec-ai-guide-site/`.
-- `portfolio-site/` — staged files of the future `portfolio-site` repository: the password-protected
-  profile deck and the open article.
+- `portfolio-site/` — the password-protected profile deck and, in `open-source/`, the open article,
+  published at <https://apolenkov.github.io/portfolio-site/open-source/>
+  ([demo recording](https://github.com/apolenkov/apolenkov.github.io/releases/download/media-v1/demo.gif)).
 - `/open-source/`, `/ai-pdlc-learning/`, `/onec-ai-guide/` — small redirect stubs with a meta refresh
   and a canonical link, so the old addresses keep working.
 - `404.html` and `404.js` — a custom 404 page that keeps a deep old path and sends it to the same path
@@ -18,8 +19,9 @@ What is published from this repository:
   the copies against `standards/version.json` before the other checks run.
 - [scripts/check-urls.ts](scripts/check-urls.ts) — old and new addresses with their expected HTTP codes and redirect targets.
 
-The deck source is private. Its build script generates `portfolio-site/index.html`, so do not edit the
-ciphertext by hand. Search engines are asked not to index the deck (`robots.txt` and a `noindex` meta
+The deck source is private. Its build script generates `portfolio-site/index.html`, a
+[StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext, so do not edit it by hand. Without
+the password a visitor sees only the login form. Search engines are asked not to index the deck (`robots.txt` and a `noindex` meta
 tag); the landing and the open article stay indexable.
 
 ## Running checks
