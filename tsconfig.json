@@ -2,7 +2,6 @@
   "extends": "./standards/tsconfig-base.json",
   "compilerOptions": {
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    "skipLibCheck": true,
     "allowJs": true,
     "resolveJsonModule": true,
     "types": ["node"]
