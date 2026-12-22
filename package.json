@@ -24,7 +24,6 @@
     "ls-lint": "ls-lint",
     "unused": "knip --no-progress",
     "copies": "jscpd --config standards/jscpd.json --format typescript,javascript --reporters console .",
-    "hooks:install": "lefthook install",
     "prepare": "lefthook install"
   },
   "devDependencies": {
