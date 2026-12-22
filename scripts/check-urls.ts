@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Old and new public addresses after the repository renames. Run after the coordinator renames
-// ai-pdlc-learning and onec-ai-guide and creates portfolio-site:
+// Old and new public addresses with their expected responses. Requests the live site, so run it after
+// GitHub Pages publishes a change:
 //
-//   node scripts/check-urls.ts
+//   npm run check:urls
 //
 // Every row is a GET without following redirects. The stubs answer HTTP 200 with a meta refresh, so the
 // expected code stays 200 and the target is read from the page. A deep old path answers with the custom

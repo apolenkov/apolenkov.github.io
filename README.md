@@ -42,6 +42,13 @@ scans the files for secrets with [gitleaks](https://github.com/gitleaks/gitleaks
 gitleaks dir --config .gitleaks.toml --redact .
 ```
 
+After GitHub Pages publishes a change, check the live addresses (needs network, not part of
+`npm run check`):
+
+```sh
+npm run check:urls
+```
+
 Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md); security reports go to
 [SECURITY.md](SECURITY.md).
 
