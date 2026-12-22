@@ -17,12 +17,13 @@ What is published from this repository:
   under the new project site.
 - `standards/` — a hash-pinned copy of the shared code standard; `npm run standards:check` verifies
   the copies against `standards/version.json` before the other checks run.
-- [scripts/check-urls.ts](scripts/check-urls.ts) — old and new addresses with their expected HTTP codes and redirect targets.
+- [scripts/check-urls.ts](scripts/check-urls.ts) — old and new addresses with their expected HTTP codes
+  and redirect targets.
 
 The deck source is private. Its build script generates `portfolio-site/index.html`, a
-[StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext, so do not edit it by hand. Without
-the password a visitor sees only the login form. Search engines are asked not to index the deck (`robots.txt` and a `noindex` meta
-tag); the landing and the open article stay indexable.
+[StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext, so do not edit it by hand.
+Without the password a visitor sees only the login form. Search engines are asked not to index the
+deck (`robots.txt` and a `noindex` meta tag); the landing and the open article stay indexable.
 
 ## Running checks
 
