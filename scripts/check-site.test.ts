@@ -4,67 +4,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { movedUrl } from "../404.js";
+import { addresses } from "./check-urls.ts";
 
 const root = new URL("../", import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, root), "utf8");
 
-const cards = ["/portfolio-site/", "/ai-pdlc-learning-site/", "/onec-ai-guide-site/"];
-const redirects = new Map([
-  ["open-source/index.html", "https://apolenkov.github.io/portfolio-site/open-source/"],
-  ["ai-pdlc-learning/index.html", "https://apolenkov.github.io/ai-pdlc-learning-site/"],
-  ["onec-ai-guide/index.html", "https://apolenkov.github.io/onec-ai-guide-site/"],
-]);
-
-interface Rule {
-  allow: boolean;
-  path: string;
-}
-
-interface ParsedLine {
-  name: string;
-  value: string;
-}
-
-const parseLine = (line: string): ParsedLine => {
-  const [field = "", ...rest] = line.replace(/#.*/, "").split(":");
-  return { name: field.trim().toLowerCase(), value: rest.join(":").trim() };
-};
-
-/** robots.txt as a map from user agent to its rules. */
-function robotsGroups(text: string): Map<string, Rule[]> {
-  const groups = new Map<string, Rule[]>();
-  let rules: Rule[] = [];
-  let inRules = true;
-
-  const applyAgent = (value: string): void => {
-    const earlier = groups.get(value) ?? [];
-    // Lines in a row share one group; a repeated agent adds to its earlier rules (RFC 9309).
-    if (inRules) rules = earlier;
-    else rules.push(...earlier);
-    inRules = false;
-    groups.set(value, rules);
-  };
-
-  const applyRuleLine = (field: ParsedLine): void => {
-    inRules = true;
-    if (field.value) rules.push({ allow: field.name === "allow", path: field.value });
-  };
-
-  for (const line of text.split("\n")) {
-    const field = parseLine(line);
-    if (field.name === "user-agent") applyAgent(field.value);
-    else if (field.name === "allow" || field.name === "disallow") applyRuleLine(field);
-  }
-  return groups;
-}
-
-/** Longest matching rule wins, Allow wins a tie (RFC 9309). Wildcards are rejected below. */
-function allowed(rules: Rule[], path: string): boolean {
-  const [best] = rules
-    .filter((rule) => path.startsWith(rule.path))
-    .sort((a, b) => b.path.length - a.path.length || Number(b.allow) - Number(a.allow));
-  return best?.allow ?? true;
-}
+const cards = addresses.find(({ path }) => path === "/")?.links ?? [];
+const stubs = addresses.flatMap(({ path, refresh }) =>
+  refresh === undefined ? [] : [{ path, target: refresh }],
+);
 
 const escaped = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -73,6 +21,7 @@ test("the landing is public, indexable and links exactly the three sites", () =>
   assert.match(page, /<html lang="ru">/);
   assert.match(page, /<link rel="canonical" href="https:\/\/apolenkov\.github\.io\/">/);
   assert.doesNotMatch(page, /noindex|staticrypt|http-equiv="refresh"/i);
+  assert.equal(cards.length, 3);
   for (const href of cards) assert.match(page, new RegExp(`<a\\b[^>]*\\bhref="${escaped(href)}"`));
   assert.match(page, /<a\b[^>]*\bhref="\/portfolio-site\/open-source\/"/);
   // The landing loads nothing from outside and needs no script.
@@ -87,37 +36,23 @@ test("the profile deck is published only as StatiCrypt ciphertext with noindex",
   assert.match(page, /"staticryptEncryptedMsgUniqueVariableName":"[0-9a-f]{1000,}"/);
 });
 
-const checkAllowedPaths = (agent: string, rules: Rule[]): void => {
-  for (const path of cards.slice(1)) {
-    assert.equal(allowed(rules, path), true, `${agent} may not read ${path}`);
-  }
-  for (const path of ["/ai-pdlc-learning/", "/onec-ai-guide/", "/open-source/"]) {
-    assert.equal(allowed(rules, path), true, `${agent} may not read the redirect at ${path}`);
-  }
-};
-
-const checkAgentRules = (agent: string, rules: Rule[]): void => {
-  for (const { path } of rules) assert.doesNotMatch(path, /[*$]/, `wildcard in ${path}`);
-  assert.equal(allowed(rules, "/"), true, `${agent} may not read the landing`);
-  assert.equal(allowed(rules, "/portfolio-site/"), false, `${agent} may read the deck`);
-  assert.equal(allowed(rules, "/portfolio-site/index.html"), false, `${agent} may read the deck`);
-  assert.equal(
-    allowed(rules, "/portfolio-site/open-source/"),
-    true,
-    `${agent} may not read the article`,
-  );
-  checkAllowedPaths(agent, rules);
-};
-
-test("robots.txt keeps the deck closed and opens the landing, the article and both new sites", () => {
-  const groups = robotsGroups(read("robots.txt"));
-  assert.ok(groups.has("*"), "no group for every crawler");
-  for (const [agent, rules] of groups) checkAgentRules(agent, rules);
+test("robots.txt closes only the deck and keeps the article in it open", () => {
+  // The whole file is compared: any new rule, crawler or wildcard has to be stated here as well.
+  assert.deepEqual(read("robots.txt").trimEnd().split("\n"), [
+    "User-agent: *",
+    "Allow: /",
+    "Allow: /portfolio-site/open-source/",
+    "Disallow: /portfolio-site/",
+  ]);
 });
 
 test("every old address is a noindex redirect stub with a canonical link and a readable fallback", () => {
-  for (const [file, target] of redirects) {
+  assert.equal(stubs.length, 3);
+  for (const { path, target } of stubs) {
+    const file = `${path.slice(1)}index.html`;
     const page = read(file);
+    // The stub and the 404 page send the same old address to the same place.
+    assert.equal(movedUrl(path), new URL(target).pathname, file);
     const url = escaped(target);
     assert.match(page, new RegExp(`<meta http-equiv="refresh" content="0; url=${url}">`), file);
     assert.match(page, new RegExp(`<link rel="canonical" href="${url}">`), file);
@@ -127,30 +62,13 @@ test("every old address is a noindex redirect stub with a canonical link and a r
   }
 });
 
-test("the 404 page keeps deep old paths and sends them to the new sites", () => {
+test("the 404 page loads the redirect module and links the new sites as a fallback", () => {
   const page = read("404.html");
   assert.match(page, /<meta name="robots" content="noindex">/);
   assert.match(page, /<script type="module" src="\/404\.js"><\/script>/);
   assert.match(page, /data-moved="course"/);
   assert.match(page, /data-moved="guide"/);
   assert.match(page, /<a href="\/">лендинг<\/a>/);
-
-  assert.equal(movedUrl("/ai-pdlc-learning/ru/"), "/ai-pdlc-learning-site/ru/");
-  assert.equal(movedUrl("/ai-pdlc-learning"), "/ai-pdlc-learning-site");
-  assert.equal(
-    movedUrl("/ai-pdlc-learning/en/language-switch.css"),
-    "/ai-pdlc-learning-site/en/language-switch.css",
-  );
-  assert.equal(movedUrl("/onec-ai-guide/practice.html"), "/onec-ai-guide-site/practice.html");
-  assert.equal(movedUrl("/onec-ai-guide/docs/tools.html"), "/onec-ai-guide-site/docs/tools.html");
-  assert.equal(movedUrl("/open-source/"), "/portfolio-site/open-source/");
-  assert.equal(
-    movedUrl("/open-source", "?plain=1", "#первая-часть"),
-    "/portfolio-site/open-source?plain=1#первая-часть",
-  );
-  assert.equal(movedUrl("/ai-pdlc-learning-site/ru/"), null);
-  assert.equal(movedUrl("/ai-pdlc-learning-notes/"), null);
-  assert.equal(movedUrl("/unknown/"), null);
 });
 
 test("the open article is indexable, loads nothing from outside and has no plain HTTP link", () => {

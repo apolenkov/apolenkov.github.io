@@ -18,9 +18,15 @@ const locationOf = (
 test("movedPath maps exactly the three moved prefixes and keeps the rest", () => {
   assert.equal(movedPath("/ai-pdlc-learning"), "/ai-pdlc-learning-site");
   assert.equal(movedPath("/onec-ai-guide/docs/tools.html"), "/onec-ai-guide-site/docs/tools.html");
+  assert.equal(
+    movedPath("/ai-pdlc-learning/en/language-switch.css"),
+    "/ai-pdlc-learning-site/en/language-switch.css",
+  );
+  assert.equal(movedPath("/open-source/"), "/portfolio-site/open-source/");
   assert.equal(movedPath("/open-source/img/logo.svg"), "/portfolio-site/open-source/img/logo.svg");
   assert.equal(movedPath("/"), null);
   assert.equal(movedPath("/ai-pdlc-learning-notes/"), null);
+  assert.equal(movedPath("/ai-pdlc-learning-site/ru/"), null);
   assert.equal(movedPath("/portfolio-site/open-source/"), null);
 });
 
