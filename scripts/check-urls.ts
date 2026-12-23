@@ -72,7 +72,7 @@ export const addresses: readonly Address[] = [
     label: "guide (new)",
     path: "/onec-ai-guide-site/",
     status: HTTP_OK,
-    contains: "<title>ИИ в разработке 1С: обзор процесса и инструментов</title>",
+    contains: "<title>ИИ в разработке 1С</title>",
   },
   {
     label: "guide (old)",
