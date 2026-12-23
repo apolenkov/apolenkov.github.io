@@ -21,6 +21,8 @@ npm ci
 npm run check
 ```
 
+The pre-commit hook also scans staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks); install it first.
+
 The same suite runs on every pull request. It covers the copied shared standard under
 `standards/` (verified against `standards/version.json` hashes), types, lint, formatting, spelling,
 file naming, module layers, unused exports, duplicate code and unit tests with coverage. A
