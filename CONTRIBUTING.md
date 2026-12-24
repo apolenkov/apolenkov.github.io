@@ -10,6 +10,7 @@ every visitor of the domain, so keep them small, reviewed and covered by the che
 - `404.html` and `404.js` — the custom 404 page that keeps deep old paths working.
 - `portfolio-site/index.html` — StatiCrypt ciphertext generated elsewhere; never hand-edit it.
 - `scripts/check-urls.ts` — old and new public addresses with their expected responses.
+- `scripts/encrypted-shell.ts` — digest of the deck's login page without its ciphertext and salt.
 - `scripts/*.test.ts` — tests of the published files, the 404 redirect and the address check.
 
 ## Running the checks

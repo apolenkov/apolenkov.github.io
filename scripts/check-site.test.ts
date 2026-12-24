@@ -5,6 +5,11 @@ import { test } from "node:test";
 
 import { movedUrl } from "../404.js";
 import { addresses } from "./check-urls.ts";
+import { shellDigest } from "./encrypted-shell.ts";
+
+// The login page of the deck as reviewed. A new StatiCrypt template or login text changes it:
+// read the diff of the page outside the ciphertext first, then update the value.
+const DECK_SHELL_SHA256 = "a5bfcb6b09550b75e9082a1c91ad4247630d0c312f7d455a224a49f97b533221";
 
 const root = new URL("../", import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, root), "utf8");
@@ -34,6 +39,31 @@ test("the profile deck is published only as StatiCrypt ciphertext with noindex",
   assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(page, /<form id="staticrypt-form"/);
   assert.match(page, /"staticryptEncryptedMsgUniqueVariableName":"[0-9a-f]{1000,}"/);
+});
+
+test("the deck holds nothing besides the reviewed login page and its ciphertext", () => {
+  assert.equal(shellDigest(read("portfolio-site/index.html")), DECK_SHELL_SHA256);
+});
+
+test("a new build keeps the digest of the login page, added plain text does not", () => {
+  const page = read("portfolio-site/index.html");
+  const rebuilt = page
+    .replace(/[0-9a-f]{1000,}/, "ab".repeat(600))
+    .replace(/("staticryptSaltUniqueVariableName":")[0-9a-f]+/, `$1${"0".repeat(32)}`);
+  assert.notEqual(rebuilt, page);
+  assert.equal(shellDigest(rebuilt), DECK_SHELL_SHA256);
+
+  const form = '<form id="staticrypt-form"';
+  const leaks = [
+    page.replace(form, `<p>Plain slide text</p>${form}`),
+    page.replace(form, `<!-- Plain slide text -->${form}`),
+    page.replace("const templateError", 'const notes = "Plain slide text", templateError'),
+    `${page}<p>Plain slide text</p>`,
+  ];
+  for (const leak of leaks) {
+    assert.notEqual(leak, page);
+    assert.notEqual(shellDigest(leak), DECK_SHELL_SHA256);
+  }
 });
 
 test("robots.txt closes only the deck and keeps the article in it open", () => {
