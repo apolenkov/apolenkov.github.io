@@ -14,7 +14,7 @@ every visitor of the domain, so keep them small, reviewed and covered by the che
 
 ## Running the checks
 
-You need Node.js 26 or newer.
+You need Node.js 26.7 or newer.
 
 ```sh
 npm ci
