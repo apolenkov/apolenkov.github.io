@@ -4,6 +4,8 @@ Use [GitHub private vulnerability reporting](https://github.com/apolenkov/apolen
 for issues affecting the published site. Do not open a public issue or pull request
 about an unfixed vulnerability.
 
+The maintainer confirms receipt of a report within 7 days.
+
 ## What is in scope
 
 The published scope is the default branch of this repository: the landing page, the

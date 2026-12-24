@@ -7,5 +7,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["*.ts", "scripts/**/*.ts", ".dependency-cruiser.ts", "standards/**/*.ts"]
+  "include": ["404.js", "*.ts", "scripts/**/*.ts", ".dependency-cruiser.ts", "standards/**/*.ts"]
 }

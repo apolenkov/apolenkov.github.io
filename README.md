@@ -24,6 +24,10 @@ The deck source is private. Its build script generates `portfolio-site/index.htm
 [StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext, so do not edit it by hand.
 Without the password a visitor sees only the login form. Search engines are asked not to index the
 deck (`robots.txt` and a `noindex` meta tag); the landing and the open article stay indexable.
+`scripts/check-site.test.ts` fails when anything outside the ciphertext of the login page changes.
+
+The open article is built outside this repository too: its build script generates
+`portfolio-site/open-source/index.html`, so change the article at its source, not in this file.
 
 ## Running checks
 
