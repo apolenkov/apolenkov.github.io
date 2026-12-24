@@ -42,7 +42,7 @@
     "eslint-plugin-sonarjs": "4.2.3",
     "globals": "17.15.0",
     "jiti": "2.7.0",
-    "jscpd": "5.4.3",
+    "jscpd": "5.4.4",
     "knip": "6.56.2",
     "lefthook": "2.3.3",
     "prettier": "3.10.3",
