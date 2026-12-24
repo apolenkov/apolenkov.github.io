@@ -27,7 +27,7 @@ deck (`robots.txt` and a `noindex` meta tag); the landing and the open article s
 
 ## Running checks
 
-With Node.js 26 or newer, install the tools and run the same suite that CI runs on every
+With Node.js 26.7 or newer, install the tools and run the same suite that CI runs on every
 pull request:
 
 ```sh
