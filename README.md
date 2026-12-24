@@ -7,7 +7,7 @@ the portfolio, the course on analysis with AI agents, and the guide to AI in 1C 
 
 What is published from this repository:
 
-- `/` — the landing with cards to `/portfolio-site/`, `/ai-pdlc-learning-site/` and `/onec-ai-guide-site/`.
+- `/` — the landing with cards to `/portfolio-site/`, `/ai-pdlc-learning-site/ru/` and `/onec-ai-guide-site/`.
 - `portfolio-site/` — the password-protected profile deck and, in `open-source/`, the open article,
   published at <https://apolenkov.github.io/portfolio-site/open-source/>
   ([demo recording](https://github.com/apolenkov/apolenkov.github.io/releases/download/media-v1/demo.gif)).

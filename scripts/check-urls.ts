@@ -27,13 +27,16 @@ export interface Address {
   movedTo?: string;
 }
 
+/** The landing is in Russian, so its card and the old deep addresses open the Russian course. */
+const RUSSIAN_COURSE = "/ai-pdlc-learning-site/ru/";
+
 export const addresses: readonly Address[] = [
   {
     label: "landing (root)",
     path: "/",
     status: HTTP_OK,
     contains: "<title>Александр Поленков. Сайты</title>",
-    links: ["/portfolio-site/", "/ai-pdlc-learning-site/", "/onec-ai-guide-site/"],
+    links: ["/portfolio-site/", RUSSIAN_COURSE, "/onec-ai-guide-site/"],
   },
   {
     label: "deck (was the root)",
@@ -62,6 +65,12 @@ export const addresses: readonly Address[] = [
     contains: "<title>PDLC Map · AI PDLC Learning</title>",
   },
   {
+    label: "course in Russian",
+    path: RUSSIAN_COURSE,
+    status: HTTP_OK,
+    contains: "<title>Карта PDLC · AI PDLC Learning</title>",
+  },
+  {
     label: "course (old)",
     path: "/ai-pdlc-learning/",
     status: HTTP_OK,
@@ -86,7 +95,7 @@ export const addresses: readonly Address[] = [
     path: "/ai-pdlc-learning/ru/",
     status: HTTP_NOT_FOUND,
     contains: 'data-moved="course"',
-    movedTo: "/ai-pdlc-learning-site/ru/",
+    movedTo: RUSSIAN_COURSE,
   },
   {
     label: "guide deep (old)",
