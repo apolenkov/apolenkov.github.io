@@ -96,7 +96,7 @@ test("the 404 page loads the redirect module and links the new sites as a fallba
   const page = read("404.html");
   assert.match(page, /<meta name="robots" content="noindex">/);
   assert.match(page, /<script type="module" src="\/404\.js"><\/script>/);
-  assert.match(page, /data-moved="course"/);
+  assert.match(page, /<a href="\/ai-pdlc-learning-site\/ru\/" data-moved="course">/);
   assert.match(page, /data-moved="guide"/);
   assert.match(page, /<a href="\/">лендинг<\/a>/);
 });
