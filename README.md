@@ -8,10 +8,10 @@ the portfolio, the course on analysis with AI agents, and the guide to AI in 1C 
 What is published from this repository:
 
 - `/` — the landing with cards to `/portfolio-site/`, `/ai-pdlc-learning-site/ru/` and `/onec-ai-guide-site/`.
-- `portfolio-site/` — the password-protected profile deck and, in `open-source/`, the open article,
-  published at <https://apolenkov.github.io/portfolio-site/open-source/>
+- `portfolio-site/` — the password-protected profile deck, published at
+  <https://apolenkov.github.io/portfolio-site/>
   ([demo recording](https://github.com/apolenkov/apolenkov.github.io/releases/download/media-v1/demo.gif)).
-- `/open-source/`, `/ai-pdlc-learning/`, `/onec-ai-guide/` — small redirect stubs with a meta refresh
+- `/ai-pdlc-learning/`, `/onec-ai-guide/` — small redirect stubs with a meta refresh
   and a canonical link, so the old addresses keep working.
 - `404.html` and `404.js` — a custom 404 page that keeps a deep old path and sends it to the same path
   under the new project site.
@@ -23,11 +23,8 @@ What is published from this repository:
 The deck source is private. Its build script generates `portfolio-site/index.html`, a
 [StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext, so do not edit it by hand.
 Without the password a visitor sees only the login form. Search engines are asked not to index the
-deck (`robots.txt` and a `noindex` meta tag); the landing and the open article stay indexable.
+deck (`robots.txt` and a `noindex` meta tag); the landing stays indexable.
 `scripts/check-site.test.ts` fails when anything outside the ciphertext of the login page changes.
-
-The open article is built outside this repository too: its build script generates
-`portfolio-site/open-source/index.html`, so change the article at its source, not in this file.
 
 ## Running checks
 

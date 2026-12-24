@@ -6,7 +6,7 @@ every visitor of the domain, so keep them small, reviewed and covered by the che
 ## What lives where
 
 - `index.html` — the landing page with three cards, no scripts and no outside resources.
-- `open-source/`, `ai-pdlc-learning/`, `onec-ai-guide/` — redirect stubs for old addresses.
+- `ai-pdlc-learning/`, `onec-ai-guide/` — redirect stubs for old addresses.
 - `404.html` and `404.js` — the custom 404 page that keeps deep old paths working.
 - `portfolio-site/index.html` — StatiCrypt ciphertext generated elsewhere; never hand-edit it.
 - `scripts/check-urls.ts` — old and new public addresses with their expected responses.

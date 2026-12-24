@@ -15,27 +15,27 @@ const locationOf = (
   hash: string;
 } => ({ pathname, search, hash });
 
-test("movedPath maps exactly the three moved prefixes and keeps the rest", () => {
+test("movedPath maps exactly the two moved prefixes and keeps the rest", () => {
   assert.equal(movedPath("/ai-pdlc-learning"), "/ai-pdlc-learning-site");
   assert.equal(movedPath("/onec-ai-guide/docs/tools.html"), "/onec-ai-guide-site/docs/tools.html");
   assert.equal(
     movedPath("/ai-pdlc-learning/en/language-switch.css"),
     "/ai-pdlc-learning-site/en/language-switch.css",
   );
-  assert.equal(movedPath("/open-source/"), "/portfolio-site/open-source/");
-  assert.equal(movedPath("/open-source/img/logo.svg"), "/portfolio-site/open-source/img/logo.svg");
   assert.equal(movedPath("/"), null);
   assert.equal(movedPath("/ai-pdlc-learning-notes/"), null);
   assert.equal(movedPath("/ai-pdlc-learning-site/ru/"), null);
+  assert.equal(movedPath("/open-source/"), null);
   assert.equal(movedPath("/portfolio-site/open-source/"), null);
 });
 
 test("movedUrl keeps the query string and the fragment, and says null for old paths", () => {
   assert.equal(
-    movedUrl("/open-source", "?plain=1", "#часть-первая"),
-    "/portfolio-site/open-source?plain=1#часть-первая",
+    movedUrl("/ai-pdlc-learning", "?plain=1", "#часть-первая"),
+    "/ai-pdlc-learning-site?plain=1#часть-первая",
   );
   assert.equal(movedUrl("/onec-ai-guide/practice.html"), "/onec-ai-guide-site/practice.html");
+  assert.equal(movedUrl("/open-source", "?plain=1", "#часть-первая"), null);
   assert.equal(movedUrl("/unknown/", "?a=1"), null);
 });
 

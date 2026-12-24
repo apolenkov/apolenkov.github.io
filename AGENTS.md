@@ -1,15 +1,14 @@
 # apolenkov.github.io
 
 Public repository that GitHub Pages serves as <https://apolenkov.github.io/>: a landing page,
-redirect stubs for moved sites, a 404 page, a password-protected deck and an open article.
+redirect stubs for moved sites, a 404 page and a password-protected deck.
 
 ## Layout
 
 ```
 index.html, 404.html, 404.js, robots.txt   landing and the custom 404 page
 portfolio-site/index.html                  deck, StatiCrypt ciphertext (generated)
-portfolio-site/open-source/index.html      open article (generated)
-open-source/ ai-pdlc-learning/ onec-ai-guide/   redirect stubs for old addresses
+ai-pdlc-learning/ onec-ai-guide/           redirect stubs for old addresses
 scripts/                                   address check, deck shell digest, tests
 standards/                                 hash-pinned copy of the shared code standard
 ```

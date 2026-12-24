@@ -28,7 +28,6 @@ test("the landing is public, indexable and links exactly the three sites", () =>
   assert.doesNotMatch(page, /noindex|staticrypt|http-equiv="refresh"/i);
   assert.equal(cards.length, 3);
   for (const href of cards) assert.match(page, new RegExp(`<a\\b[^>]*\\bhref="${escaped(href)}"`));
-  assert.match(page, /<a\b[^>]*\bhref="\/portfolio-site\/open-source\/"/);
   // The landing loads nothing from outside and needs no script.
   assert.doesNotMatch(page, /\ssrc="(https?:)?\/\//i);
   assert.doesNotMatch(page, /<script\b/i);
@@ -66,18 +65,17 @@ test("a new build keeps the digest of the login page, added plain text does not"
   }
 });
 
-test("robots.txt closes only the deck and keeps the article in it open", () => {
+test("robots.txt closes the whole deck and nothing else", () => {
   // The whole file is compared: any new rule, crawler or wildcard has to be stated here as well.
   assert.deepEqual(read("robots.txt").trimEnd().split("\n"), [
     "User-agent: *",
     "Allow: /",
-    "Allow: /portfolio-site/open-source/",
     "Disallow: /portfolio-site/",
   ]);
 });
 
 test("every old address is a noindex redirect stub with a canonical link and a readable fallback", () => {
-  assert.equal(stubs.length, 3);
+  assert.equal(stubs.length, 2);
   for (const { path, target } of stubs) {
     const file = `${path.slice(1)}index.html`;
     const page = read(file);
@@ -101,27 +99,14 @@ test("the 404 page loads the redirect module and links the new sites as a fallba
   assert.match(page, /<a href="\/">лендинг<\/a>/);
 });
 
-test("the open article is indexable, loads nothing from outside and has no plain HTTP link", () => {
-  const page = read("portfolio-site/open-source/index.html");
-  assert.doesNotMatch(page, /<meta\b[^>]*noindex/i);
-  assert.match(page, /<html lang="ru">/);
-  assert.match(page, /<title>[^<]+<\/title>/);
-  assert.match(
-    page,
-    /<link rel="canonical" href="https:\/\/apolenkov\.github\.io\/portfolio-site\/open-source\/">/,
-  );
-  // The browser enforces the policy, so every source in it must be local to the page.
-  const policy = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(page)?.[1] ?? "";
-  assert.match(policy, /^default-src 'none'(;|$)/);
-  for (const directive of policy.split(";")) {
-    const sources = directive.trim().split(/\s+/).slice(1);
-    for (const source of sources) assert.match(source, /^('none'|'self'|'unsafe-inline'|data:)$/);
+test("nothing points at the removed open-source article", () => {
+  // The article and its redirect stub were dropped from the site; a link or a file back would undo that.
+  for (const file of ["index.html", "404.html", "404.js", "robots.txt"]) {
+    assert.doesNotMatch(read(file), /open-source/, file);
   }
-  // The policy would block an outside file and leave a broken picture on the page.
-  assert.doesNotMatch(page, /\ssrc="(https?:)?\/\//i);
-  const links = [...page.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((match) => match[1] ?? "");
-  assert.ok(links.length > 0, "the article has no links");
-  for (const link of links) assert.doesNotMatch(link, /^(http:|\/\/)/i);
+  for (const gone of ["open-source", "portfolio-site/open-source"]) {
+    assert.equal(existsSync(new URL(`${gone}/index.html`, root)), false, gone);
+  }
 });
 
 test("every local file named in README exists", () => {
