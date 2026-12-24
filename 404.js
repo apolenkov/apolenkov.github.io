@@ -5,7 +5,6 @@
 const MOVED = [
   ["/ai-pdlc-learning", "/ai-pdlc-learning-site"],
   ["/onec-ai-guide", "/onec-ai-guide-site"],
-  ["/open-source", "/portfolio-site/open-source"],
 ];
 
 /**

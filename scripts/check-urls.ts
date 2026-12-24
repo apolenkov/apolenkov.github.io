@@ -45,20 +45,6 @@ export const addresses: readonly Address[] = [
     contains: "staticrypt-form",
   },
   {
-    label: "article (new)",
-    path: "/portfolio-site/open-source/",
-    status: HTTP_OK,
-    contains: "<h1>Как я веду open source</h1>",
-    canonical: `${ORIGIN}/portfolio-site/open-source/`,
-  },
-  {
-    label: "article (old)",
-    path: "/open-source/",
-    status: HTTP_OK,
-    refresh: `${ORIGIN}/portfolio-site/open-source/`,
-    canonical: `${ORIGIN}/portfolio-site/open-source/`,
-  },
-  {
     label: "course (new)",
     path: "/ai-pdlc-learning-site/",
     status: HTTP_OK,
