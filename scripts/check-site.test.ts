@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { movedUrl } from "../404.js";
+import { cardLinkProblems } from "./card-links.ts";
 import { addresses } from "./check-urls.ts";
 import { shellDigest } from "./encrypted-shell.ts";
 
@@ -27,7 +28,7 @@ test("the landing is public, indexable and links exactly the three sites", () =>
   assert.match(page, /<link rel="canonical" href="https:\/\/apolenkov\.github\.io\/">/);
   assert.doesNotMatch(page, /noindex|staticrypt|http-equiv="refresh"/i);
   assert.equal(cards.length, 3);
-  for (const href of cards) assert.match(page, new RegExp(`<a\\b[^>]*\\bhref="${escaped(href)}"`));
+  assert.deepEqual(cardLinkProblems(page, cards), []);
   // The landing loads nothing from outside and needs no script.
   assert.doesNotMatch(page, /\ssrc="(https?:)?\/\//i);
   assert.doesNotMatch(page, /<script\b/i);

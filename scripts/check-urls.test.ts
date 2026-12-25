@@ -18,18 +18,22 @@ const HTTP_MOVED = 301;
 const actualRedirectPage = readFileSync(new URL("../404.html", import.meta.url), "utf8");
 const actualRedirectModule = readFileSync(new URL("../404.js", import.meta.url), "utf8");
 
+const cardsFor = (links: readonly string[]): string =>
+  `<ul class="cards">${links.map((link) => `<li class="card"><a href="${link}">card</a></li>`).join("")}</ul>`;
+
 /** A page body that carries every marker the address expects. */
+const ordinaryBody = (address: Address): string =>
+  [
+    address.contains ?? "",
+    address.refresh === undefined
+      ? ""
+      : `<meta http-equiv="refresh" content="0; url=${address.refresh}">`,
+    address.canonical === undefined ? "" : `<link rel="canonical" href="${address.canonical}">`,
+    ...(address.links === undefined ? [] : [cardsFor(address.links)]),
+  ].join("\n");
+
 const bodyFor = (address: Address): string =>
-  address.movedTo !== undefined
-    ? actualRedirectPage
-    : [
-        address.contains ?? "",
-        address.refresh === undefined
-          ? ""
-          : `<meta http-equiv="refresh" content="0; url=${address.refresh}">`,
-        address.canonical === undefined ? "" : `<link rel="canonical" href="${address.canonical}">`,
-        ...(address.links ?? []).map((link) => `<a class="card" href="${link}">card</a>`),
-      ].join("\n");
+  address.movedTo !== undefined ? actualRedirectPage : ordinaryBody(address);
 
 const pageFor = (address: Address): Response =>
   new Response(bodyFor(address), {
@@ -90,6 +94,7 @@ test("a missing marker, refresh, canonical link and card link are each reported"
     "missing card link /portfolio-site/",
     "missing card link /ai-pdlc-learning-site/",
     "missing card link /onec-ai-guide-site/",
+    "expected exactly these cards in order: /portfolio-site/, /ai-pdlc-learning-site/, /onec-ai-guide-site/",
   ]);
   assert.deepEqual(bodyProblems(stub, ok, ""), [
     `missing meta refresh to ${String(stub.refresh)}`,
@@ -236,5 +241,60 @@ test("a deep path cannot pass if the attached module is missing, different, or n
   for (const { response, message } of broken) {
     pages.set("/404.js", () => response);
     assert.ok(((await checkAddress(address, fakeIo(pages))) ?? "").includes(message));
+  }
+});
+
+test("the landing rejects fourth, duplicate and empty cards", () => {
+  const address = find("landing (root)");
+  const body = bodyFor(address);
+  const extras = [
+    '<li class="card"><a href="/elsewhere/">Other</a></li>',
+    '<li class="card"><a href="/portfolio-site/">Duplicate</a></li>',
+    '<li class="card">Empty</li>',
+  ];
+  for (const extra of extras) {
+    const changed = body.replace("</ul>", `${extra}</ul>`);
+    assert.ok(
+      bodyProblems(address, pageFor(address), changed).some((problem) =>
+        problem.startsWith("expected exactly these cards"),
+      ),
+    );
+  }
+});
+
+test("commented links and titles cannot verify a landing", () => {
+  const address = find("landing (root)");
+  const problems = bodyProblems(address, pageFor(address), `<!-- ${bodyFor(address)} -->`);
+  assert.ok(problems.some((problem) => problem.startsWith("missing marker")));
+  assert.ok(problems.includes("missing card link /portfolio-site/"));
+});
+
+test("a commented additional card is not a fourth visible card", () => {
+  const address = find("landing (root)");
+  const body = bodyFor(address).replace(
+    "</ul>",
+    '<!-- <li class="card"><a href="/elsewhere/">Hidden</a></li> --></ul>',
+  );
+  assert.deepEqual(bodyProblems(address, pageFor(address), body), []);
+});
+
+test("unsupported or inert card markup cannot masquerade as a real link", () => {
+  const address = find("landing (root)");
+  const body = bodyFor(address);
+  const variants = [
+    body.replace(
+      '<a href="/portfolio-site/">card</a>',
+      '<template><a href="/portfolio-site/">card</a></template>',
+    ),
+    body.replace('<a href="/portfolio-site/">card</a>', '<a data-href="/portfolio-site/">card</a>'),
+    body.replace('<li class="card">', "<li>"),
+    body.replace("</li>", ""),
+  ];
+  for (const variant of variants) {
+    assert.ok(
+      bodyProblems(address, pageFor(address), variant).includes(
+        "missing card link /portfolio-site/",
+      ),
+    );
   }
 });
