@@ -137,3 +137,45 @@ test("a fetch that fails gives a failure line with its message", async () => {
     "deck (was the root): https://apolenkov.github.io/portfolio-site/ — offline",
   );
 });
+
+test("a response body failure is reported and the next address is still checked", async () => {
+  const pages = sitePages();
+  pages.set(
+    "/",
+    () =>
+      new Response(
+        new ReadableStream({
+          start: (controller) => {
+            controller.error(new Error("broken body"));
+          },
+        }),
+      ),
+  );
+  const io = fakeIo(pages);
+  const list = addresses.slice(0, 2);
+  const failures = await checkAll(list, io);
+  assert.equal(failures.length, 1);
+  assert.match(failures[0] ?? "", /broken body/);
+  assert.match(io.lines.at(-1) ?? "", /1\/2 addresses are as expected/);
+});
+
+test("the same abort signal covers the body after the headers arrive", async () => {
+  const controller = new AbortController();
+  const io: Io = {
+    fetch: (_url, init) => {
+      assert.equal(init.signal, controller.signal);
+      const body = new ReadableStream({
+        start: (stream) => {
+          controller.signal.addEventListener("abort", () => {
+            stream.error(new Error("body deadline"));
+          });
+        },
+      });
+      controller.abort();
+      return Promise.resolve(new Response(body));
+    },
+    log: () => undefined,
+  };
+  const failure = await checkAddress(find("landing (root)"), io, controller.signal);
+  assert.match(failure ?? "", /body deadline/);
+});
