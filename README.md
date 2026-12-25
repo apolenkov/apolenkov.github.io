@@ -79,6 +79,10 @@ After GitHub Pages publishes a change, check the live addresses (needs network, 
 npm run check:urls
 ```
 
+A deep old address is reported as verified only if its served 404 page and the attached
+JavaScript module match the locally tested files, with the expected status, media type
+and no unexpected response CSP. This is a fail-closed check, not a live browser test.
+
 Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md); security reports go to
 [SECURITY.md](SECURITY.md).
 

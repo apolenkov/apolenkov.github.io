@@ -1,5 +1,6 @@
 // Unit tests of the address check: expected pages pass, every kind of mismatch is reported.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
@@ -14,20 +15,27 @@ import {
 const HTTP_OK = 200;
 const HTTP_NOT_FOUND = 404;
 const HTTP_MOVED = 301;
+const actualRedirectPage = readFileSync(new URL("../404.html", import.meta.url), "utf8");
+const actualRedirectModule = readFileSync(new URL("../404.js", import.meta.url), "utf8");
 
 /** A page body that carries every marker the address expects. */
 const bodyFor = (address: Address): string =>
-  [
-    address.contains ?? "",
-    address.refresh === undefined
-      ? ""
-      : `<meta http-equiv="refresh" content="0; url=${address.refresh}">`,
-    address.canonical === undefined ? "" : `<link rel="canonical" href="${address.canonical}">`,
-    ...(address.links ?? []).map((link) => `<a class="card" href="${link}">card</a>`),
-  ].join("\n");
+  address.movedTo !== undefined
+    ? actualRedirectPage
+    : [
+        address.contains ?? "",
+        address.refresh === undefined
+          ? ""
+          : `<meta http-equiv="refresh" content="0; url=${address.refresh}">`,
+        address.canonical === undefined ? "" : `<link rel="canonical" href="${address.canonical}">`,
+        ...(address.links ?? []).map((link) => `<a class="card" href="${link}">card</a>`),
+      ].join("\n");
 
 const pageFor = (address: Address): Response =>
-  new Response(bodyFor(address), { status: address.status });
+  new Response(bodyFor(address), {
+    status: address.status,
+    headers: { "Content-Type": "text/html" },
+  });
 
 /** An Io that answers from a table of paths and keeps the printed lines. */
 const fakeIo = (pages: Map<string, () => Response>): Io & { lines: string[] } => {
@@ -46,8 +54,14 @@ const fakeIo = (pages: Map<string, () => Response>): Io & { lines: string[] } =>
   };
 };
 
-const sitePages = (): Map<string, () => Response> =>
-  new Map(addresses.map((address) => [address.path, () => pageFor(address)]));
+const sitePages = (): Map<string, () => Response> => {
+  const pages = new Map(addresses.map((address) => [address.path, () => pageFor(address)]));
+  pages.set(
+    "/404.js",
+    () => new Response(actualRedirectModule, { headers: { "Content-Type": "text/javascript" } }),
+  );
+  return pages;
+};
 
 const find = (label: string): Address => {
   const address = addresses.find((item) => item.label === label);
@@ -178,4 +192,49 @@ test("the same abort signal covers the body after the headers arrive", async () 
   };
   const failure = await checkAddress(find("landing (root)"), io, controller.signal);
   assert.match(failure ?? "", /body deadline/);
+});
+
+test("a deep path with only the expected marker and no script is not verified", () => {
+  const address = find("course deep (old)");
+  const marker = '<a data-moved="course">Course</a>';
+  assert.ok(
+    bodyProblems(address, pageFor(address), marker).includes(
+      "served 404 page differs from local 404.html",
+    ),
+  );
+});
+
+test("a matching 404 page must be HTML and allow the known module under the response policy", () => {
+  const address = find("course deep (old)");
+  const response = new Response(actualRedirectPage, {
+    status: HTTP_NOT_FOUND,
+    headers: { "Content-Type": "text/plain", "Content-Security-Policy": "script-src 'none'" },
+  });
+  assert.deepEqual(bodyProblems(address, response, actualRedirectPage), [
+    "404 page is not HTML",
+    "unexpected 404 response CSP",
+  ]);
+});
+
+test("a deep path cannot pass if the attached module is missing, different, or not JavaScript", async () => {
+  const address = find("course deep (old)");
+  const pages = sitePages();
+  const broken = [
+    {
+      response: new Response(actualRedirectModule, {
+        status: HTTP_NOT_FOUND,
+        headers: { "Content-Type": "text/javascript" },
+      }),
+      message: "404.js did not return HTTP 200",
+    },
+    {
+      response: new Response("export {};", { headers: { "Content-Type": "text/javascript" } }),
+      message: "served 404.js differs from local module",
+    },
+    { response: new Response(actualRedirectModule), message: "404.js is not served as JavaScript" },
+  ];
+  for (const { response, message } of broken) {
+    pages.set("/404.js", () => response);
+    assert.ok(((await checkAddress(address, fakeIo(pages))) ?? "").includes(message));
+  }
 });
