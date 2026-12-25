@@ -8,7 +8,8 @@ apolenkov.github.io.](docs/gif/overview.gif)
 What GitHub Pages serves at <https://apolenkov.github.io/>. A visitor gets a landing page with
 cards to the three published sites — the portfolio deck, the course on analysis with AI agents
 and the guide to AI in 1C development — and old addresses keep working through the redirect
-stubs and the custom 404 page. There is no build: Pages serves the committed files as they are.
+stubs and the custom 404 page. Pages serves the committed files as they are; the two redirect
+stubs are the one place where a committed page is generated, and tests keep it equal to its build.
 For a maintainer, the sections below list what is published and how to check a change before
 it reaches the domain.
 
@@ -29,6 +30,9 @@ What is published from this repository:
   the copies against `standards/version.json` before the other checks run.
 - [scripts/check-urls.ts](scripts/check-urls.ts) — old and new addresses with their expected HTTP codes
   and redirect targets.
+- [scripts/build-stubs.ts](scripts/build-stubs.ts) — the one template and the two records the redirect
+  stubs are built from; `npm run build:stubs` rewrites the committed pages, and the unit tests fail when
+  a committed page no longer matches its build.
 - `docs/gif/` — `overview.gif`, the animation above, and its source `scene.html`; the scene asks
   search engines not to index it (`noindex` meta tag), so only the GIF is reachable from search.
 
