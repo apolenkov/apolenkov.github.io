@@ -17,12 +17,12 @@ it reaches the domain.
 What is published from this repository:
 
 - `index.html`, served as `/` — the landing with cards to `/portfolio-site/`,
-  `/ai-pdlc-learning-site/` and `/onec-ai-guide-site/`.
+  `/ai-pdlc-learning-site/` (English, Russian, Hebrew) and `/onec-ai-guide-site/` (in Russian).
 - `portfolio-site/` — the password-protected profile deck, published at
   <https://apolenkov.github.io/portfolio-site/>
   ([demo recording](https://github.com/apolenkov/apolenkov.github.io/releases/download/media-v1/demo.gif)).
-- `/ai-pdlc-learning/`, `/onec-ai-guide/` — small redirect stubs with a meta refresh
-  and a canonical link, so the old addresses keep working.
+- `/ai-pdlc-learning/` (English, Russian, Hebrew) and `/onec-ai-guide/` (in Russian) — small
+  redirect stubs with a meta refresh and a canonical link, so the old addresses keep working.
 - `404.html` and `404.js` — a custom 404 page that keeps a deep old path and sends it to the same path
   under the new project site.
 - `standards/` — a hash-pinned copy of the shared code standard; `npm run standards:verify` verifies

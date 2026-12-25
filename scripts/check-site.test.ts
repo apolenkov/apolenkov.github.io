@@ -99,6 +99,27 @@ test("the 404 page loads the redirect module and links the new sites as a fallba
   assert.match(page, /<a href="\/">home page<\/a>/);
 });
 
+test("every reader-visible link to the 1C guide says it is in Russian", () => {
+  // A visitor who reads no Russian must see the warning before clicking or copying a path.
+  // Meta refresh and canonical lines are not reader-visible, so only README bullets and anchors
+  // are checked; the landing states the language in the text of the card holding its link.
+  const readmeLines = read("README.md")
+    .split("\n")
+    .filter((line) => line.includes("/onec-ai-guide"));
+  assert.equal(readmeLines.length, 2, "README no longer names both guide paths");
+  for (const line of readmeLines) assert.match(line, /in Russian/i);
+  for (const file of ["404.html", "onec-ai-guide/index.html"]) {
+    const links = [...read(file).matchAll(/<a\b[^>]*onec-ai-guide[^>]*>([^<]*)<\/a>/g)];
+    assert.equal(links.length, 1, file);
+    assert.match(links[0]?.[1] ?? "", /\(in Russian\)$/, `${file} link text`);
+  }
+  const guideCard = [...read("index.html").matchAll(/<li class="card">[\s\S]*?<\/li>/g)].find(
+    (card) => card[0].includes("/onec-ai-guide-site/"),
+  );
+  assert.ok(guideCard, "the landing no longer links to the guide");
+  assert.match(guideCard[0], /in Russian/i);
+});
+
 test("nothing points at the removed open-source article", () => {
   // The article and its redirect stub were dropped from the site; a link or a file back would undo that.
   for (const file of ["index.html", "404.html", "404.js", "robots.txt"]) {
