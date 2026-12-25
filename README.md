@@ -45,6 +45,9 @@ scans the files for secrets with [gitleaks](https://github.com/gitleaks/gitleaks
 gitleaks dir --config .gitleaks.toml --redact .
 ```
 
+The `pre-commit` hook scans staged files with gitleaks too, so the `gitleaks` binary must be
+installed before committing (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
 After GitHub Pages publishes a change, check the live addresses (needs network, not part of
 `npm run check`):
 

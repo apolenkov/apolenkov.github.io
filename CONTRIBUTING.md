@@ -26,8 +26,10 @@ The pre-commit hook also scans staged changes for secrets with [gitleaks](https:
 
 The same suite runs on every pull request. It covers the copied shared standard under
 `standards/` (verified against `standards/version.json` hashes), types, lint, formatting, spelling,
-file naming, module layers, unused exports, duplicate code and unit tests with coverage. A
-separate CI job scans the files for secrets with gitleaks (`.gitleaks.toml`).
+file naming, module layers, unused exports, duplicate code and unit tests with coverage. The
+coverage floors apply to `404.js` and `scripts/**`: the tests read the published HTML files and the
+address table, they do not run a browser. A separate CI job scans the files for secrets with
+gitleaks (`.gitleaks.toml`).
 
 ## Proposing a change
 

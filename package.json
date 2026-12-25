@@ -22,7 +22,7 @@
     "spell": "cspell --no-progress --no-summary \"**/*.{ts,js}\"",
     "spell:staged": "cspell --no-progress --no-summary",
     "layers": "depcruise --config .dependency-cruiser.ts .",
-    "ls-lint": "ls-lint --config standards/ls-lint.yml --config .ls-lint.yml",
+    "ls-lint": "ls-lint --config standards/ls-lint.yml --config .ls-lint.yml && ls-lint --config standards/optional/limit-12.yml --config .ls-lint.yml",
     "unused": "knip --no-progress",
     "copies": "jscpd --config standards/jscpd.json --format typescript,javascript --reporters console .",
     "prepare": "lefthook install"
