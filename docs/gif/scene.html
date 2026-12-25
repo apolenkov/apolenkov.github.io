@@ -12,16 +12,44 @@
   two frames in a row look the same. No text under 18px below the header line
   and none in the footer; small captions sit only at the top of panels.
 
-  Deterministic: window.seek(k) draws frame k with no animation, so a plain
-  open of "?k=K" (K = 0..2) is enough to capture. One browser session, one
-  load per frame:
-    agent-browser --session gif-1556 set viewport 960 540
-    agent-browser --session gif-1556 open "file://$PWD/docs/gif/scene.html?k=K"
-    agent-browser --session gif-1556 screenshot frame-K.png
-  Stitch with ffmpeg in VFR (palettegen + paletteuse, -fps_mode vfr): every
-  captured frame exactly once, each holding its ms from SHOW below. Frames
-  and temporary files never enter the repository. Live preview: open the
-  file with ?auto and it plays on the real schedule.
+  Deterministic: window.seek(k) draws frame k with no animation. Run from
+  the repository root with agent-browser 0.45.1 and FFmpeg 7.1.6 available.
+  Record the actual versions before capture; these are optional tools, not
+  needed to build or check the site.
+
+    agent-browser --version
+    ffmpeg -version
+    dir=$(mktemp -d)
+    agent-browser --session gif-cover set viewport 960 540
+    for k in 0 1 2; do
+      agent-browser --session gif-cover open "file://$PWD/docs/gif/scene.html?k=$k"
+      agent-browser --session gif-cover screenshot "$dir/frame-$k.png"
+    done
+    agent-browser --session gif-cover close
+    cat > "$dir/frames.txt" <<'EOF'
+ffconcat version 1.0
+file frame-0.png
+option framerate 100
+duration 2.90
+file frame-1.png
+option framerate 100
+duration 2.90
+file frame-2.png
+option framerate 100
+duration 3.20
+EOF
+
+  Stitch exactly three frames in VFR, with
+  a 3.20 s final delay (centiseconds):
+
+    ffmpeg -f concat -safe 0 -i "$dir/frames.txt" -filter_complex '[0:v]split[a][b];[a]palettegen[p];[b][p]paletteuse' -fps_mode vfr -loop 0 -final_delay 320 "$dir/overview.gif"
+    ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration,nb_frames -of json "$dir/overview.gif"
+    wc -c "$dir/overview.gif"
+
+  Check 960x540, exactly three frames, 9 seconds, <= 5 MB, and review
+  at 360px before replacing docs/gif/overview.gif with the approved output.
+  Frames and temporary files stay outside the repository. Live preview:
+  open the file with ?auto and it plays on the real schedule.
 -->
 <html lang="en">
   <head>
