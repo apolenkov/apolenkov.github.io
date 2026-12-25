@@ -15,6 +15,7 @@ const HTTP_NOT_FOUND = 404;
 const STATUS_WIDTH = 3;
 const LABEL_WIDTH = 20;
 const BODY_PREVIEW_LENGTH = 300;
+const REQUEST_TIMEOUT_MS = 10_000;
 
 export interface Address {
   label: string;
@@ -165,35 +166,53 @@ const defaultIo: Io = {
   },
 };
 
-/** Requests one address and returns its failure line, or undefined when it is as expected. */
-export const checkAddress = async (
-  address: Address,
-  io: Io = defaultIo,
-): Promise<string | undefined> => {
+interface FetchedPage {
+  response: Response;
+  body: string;
+}
+
+/** One deadline covers both the response headers and its body. */
+const fetchPage = async (io: Io, url: URL, signal: AbortSignal): Promise<FetchedPage> => {
+  const response = await io.fetch(url, { redirect: "manual", signal });
+  return { response, body: await response.text() };
+};
+
+const failureLine = (address: Address, url: URL, message: string): string =>
+  `${address.label}: ${url.href} — ${message}`;
+
+const reportResult = (address: Address, page: FetchedPage, io: Io): string | undefined => {
   const url = new URL(address.path, ORIGIN);
-  let response: Response;
-  try {
-    response = await io.fetch(url, { redirect: "manual" });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    io.log(
-      `FAIL ${String(address.status).padEnd(STATUS_WIDTH)} ${address.label.padEnd(LABEL_WIDTH)} ${url.href}`,
-    );
-    return `${address.label}: ${url.href} — ${message}`;
-  }
-  const body = await response.text();
+  const { response, body } = page;
   const problems = bodyProblems(address, response, body);
   if (problems.length > 0) {
     io.log(
       `FAIL ${String(response.status)}   ${address.label.padEnd(LABEL_WIDTH)} ${url.href} — ${problems.join("; ")}`,
     );
     io.log(body.slice(0, BODY_PREVIEW_LENGTH).replace(/\s+/g, " "));
-    return `${address.label}: ${url.href} — ${problems.join("; ")}`;
+    return failureLine(address, url, problems.join("; "));
   }
   io.log(
     `ok   ${String(response.status)}   ${address.label.padEnd(LABEL_WIDTH)} ${url.href}${targetSuffix(address)}`,
   );
   return undefined;
+};
+
+/** Requests one address and returns its failure line, or undefined when it is as expected. */
+export const checkAddress = async (
+  address: Address,
+  io: Io = defaultIo,
+  signal: AbortSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+): Promise<string | undefined> => {
+  const url = new URL(address.path, ORIGIN);
+  try {
+    return reportResult(address, await fetchPage(io, url, signal), io);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    io.log(
+      `FAIL ${String(address.status).padEnd(STATUS_WIDTH)} ${address.label.padEnd(LABEL_WIDTH)} ${url.href}`,
+    );
+    return failureLine(address, url, message);
+  }
 };
 
 /** Checks the addresses one by one, prints the summary and returns the failure lines. */
