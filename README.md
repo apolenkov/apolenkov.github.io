@@ -42,8 +42,11 @@ Without the password a visitor sees only the login form. Search engines are aske
 deck (`robots.txt` and a `noindex` meta tag); the landing stays indexable.
 `scripts/check-site.test.ts` fails when anything outside the ciphertext of the login page changes.
 
-To preview the landing locally, open `index.html` in a browser: it loads no scripts and no outside
-resources; the strict Content-Security-Policy in it keeps it that way.
+To preview the layout only, open `index.html` in a browser. It loads no scripts or outside
+resources; the strict Content-Security-Policy in it keeps it that way. The absolute card paths do
+not work from a `file://` URL. To follow local links, run `python3 -m http.server 8000` from the
+repository root and open <http://localhost:8000/>. The course and guide are published from separate
+repositories, so follow their published URLs, not localhost, to check those links.
 
 ## Running checks
 
@@ -57,8 +60,10 @@ npm run check
 
 `npm run check` runs the copied standard's hash check, types, lint, formatting, spelling, file
 naming, module layers, unused exports, duplicate code and unit tests with coverage floors. CI also
-scans the files for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) and the rules in
-`.gitleaks.toml`; to run the same scan locally:
+scans the files for secrets with [Gitleaks](https://github.com/gitleaks/gitleaks) and the rules in
+`.gitleaks.toml`. Install Gitleaks 8.30.1, matching the version pinned in the
+[workflow](.github/workflows/check.yml), and verify the download as described in
+[CONTRIBUTING.md](CONTRIBUTING.md#running-the-checks). Then run the same scan locally:
 
 ```sh
 gitleaks dir --config .gitleaks.toml --redact .

@@ -16,4 +16,7 @@ For each finding, give its severity (`blocker`, `major`, `minor`, or `nit`), `fi
 
 ## Project checks
 
-Open the modified HTML page in a local preview. Follow the changed links and check that referenced local images and stylesheets load. Review the rendered page at both narrow and desktop widths.
+Open the modified HTML page in a local preview. Opening a file directly checks layout only; serve
+the repository root as described in [README.md](README.md) to follow local links, and use the published
+URLs for the two separate project sites. Follow the changed links and check that referenced local
+images and stylesheets load. Review the rendered page at both narrow and desktop widths.

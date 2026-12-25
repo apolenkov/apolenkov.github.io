@@ -24,7 +24,14 @@ npm ci
 npm run check
 ```
 
-The pre-commit hook also scans staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks); install it first.
+The pre-commit hook also scans staged changes for secrets with Gitleaks. Install
+[Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) before committing.
+Verify the SHA-256 of the downloaded archive against the checksum for your platform from that
+release before extracting the binary. For the Linux x64 archive, the CI pin is
+`551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb` in
+[check.yml](.github/workflows/check.yml); verify with
+`sha256sum gitleaks_8.30.1_linux_x64.tar.gz` (or `shasum -a 256` on macOS).
+Put the verified binary on your PATH and check `gitleaks version` prints 8.30.1.
 
 The same suite runs on every pull request. It covers the copied shared standard under
 `standards/` (verified against `standards/version.json` hashes), types, lint, formatting, spelling,

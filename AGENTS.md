@@ -17,7 +17,7 @@ standards/                                 hash-pinned copy of the shared code s
 
 ```sh
 npm ci
-npm run check        # everything CI runs
+npm run check        # local code and unit checks; run the separate Gitleaks scan from README.md
 npm run check:urls   # live addresses, after publishing
 ```
 
