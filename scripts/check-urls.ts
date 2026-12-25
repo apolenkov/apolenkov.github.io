@@ -6,7 +6,9 @@
 //
 // Every row is a GET without following redirects. The stubs answer HTTP 200 with a meta refresh, so the
 // expected code stays 200 and the target is read from the page. A deep old path answers with the custom
-// 404 page, whose script keeps the suffix; the same mapping is checked locally before the request.
+// 404 page, whose script keeps the suffix. Check the served page and module against the local files.
+import { readFileSync } from "node:fs";
+
 import { movedUrl } from "../404.js";
 
 const ORIGIN = "https://apolenkov.github.io";
@@ -16,6 +18,13 @@ const STATUS_WIDTH = 3;
 const LABEL_WIDTH = 20;
 const BODY_PREVIEW_LENGTH = 300;
 const REQUEST_TIMEOUT_MS = 10_000;
+const REDIRECT_MODULE = "/404.js";
+const REDIRECT_POLICY = "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'";
+const redirectPage = readFileSync(new URL("../404.html", import.meta.url), "utf8");
+const redirectModule = readFileSync(new URL("../404.js", import.meta.url), "utf8");
+
+const mediaType = (response: Response): string | undefined =>
+  response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
 
 export interface Address {
   label: string;
@@ -133,6 +142,17 @@ const movedProblem = (address: Address): string | undefined => {
     : `local 404 mapping gives ${String(local)}, expected ${address.movedTo}`;
 };
 
+// Exact HTML and script bytes prove this is the locally tested route, not a marker-only page.
+const redirectPageProblems = (address: Address, response: Response, body: string): string[] => {
+  if (address.movedTo === undefined) return [];
+  const policy = response.headers.get("content-security-policy");
+  return [
+    body === redirectPage ? undefined : "served 404 page differs from local 404.html",
+    mediaType(response) === "text/html" ? undefined : "404 page is not HTML",
+    policy === null || policy === REDIRECT_POLICY ? undefined : "unexpected 404 response CSP",
+  ].filter((problem): problem is string => problem !== undefined);
+};
+
 const linkProblems = (address: Address, body: string): string[] =>
   (address.links ?? []).flatMap((link) =>
     new RegExp(`<a\\b[^>]*\\bhref="${escapeRegExp(link)}"`).test(body)
@@ -147,6 +167,7 @@ export const bodyProblems = (address: Address, response: Response, body: string)
     refreshProblem(address, body),
     canonicalProblem(address, body),
     movedProblem(address),
+    ...redirectPageProblems(address, response, body),
     ...linkProblems(address, body),
   ].filter((problem): problem is string => problem !== undefined);
 
@@ -171,19 +192,40 @@ interface FetchedPage {
   body: string;
 }
 
+interface CheckedPage extends FetchedPage {
+  problems: string[];
+}
+
 /** One deadline covers both the response headers and its body. */
 const fetchPage = async (io: Io, url: URL, signal: AbortSignal): Promise<FetchedPage> => {
   const response = await io.fetch(url, { redirect: "manual", signal });
   return { response, body: await response.text() };
 };
 
+const moduleProblems = ({ response, body }: FetchedPage): string[] => [
+  ...(response.status === HTTP_OK ? [] : ["404.js did not return HTTP 200"]),
+  ...(["application/javascript", "text/javascript"].includes(mediaType(response) ?? "")
+    ? []
+    : ["404.js is not served as JavaScript"]),
+  ...(body === redirectModule ? [] : ["served 404.js differs from local module"]),
+];
+
+const checkPage = async (address: Address, io: Io, signal: AbortSignal): Promise<CheckedPage> => {
+  const page = await fetchPage(io, new URL(address.path, ORIGIN), signal);
+  const problems = bodyProblems(address, page.response, page.body);
+  if (address.movedTo !== undefined && problems.length === 0) {
+    const module = await fetchPage(io, new URL(REDIRECT_MODULE, ORIGIN), signal);
+    problems.push(...moduleProblems(module));
+  }
+  return { ...page, problems };
+};
+
 const failureLine = (address: Address, url: URL, message: string): string =>
   `${address.label}: ${url.href} — ${message}`;
 
-const reportResult = (address: Address, page: FetchedPage, io: Io): string | undefined => {
+const reportResult = (address: Address, page: CheckedPage, io: Io): string | undefined => {
   const url = new URL(address.path, ORIGIN);
-  const { response, body } = page;
-  const problems = bodyProblems(address, response, body);
+  const { response, body, problems } = page;
   if (problems.length > 0) {
     io.log(
       `FAIL ${String(response.status)}   ${address.label.padEnd(LABEL_WIDTH)} ${url.href} — ${problems.join("; ")}`,
@@ -205,7 +247,7 @@ export const checkAddress = async (
 ): Promise<string | undefined> => {
   const url = new URL(address.path, ORIGIN);
   try {
-    return reportResult(address, await fetchPage(io, url, signal), io);
+    return reportResult(address, await checkPage(address, io, signal), io);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     io.log(
