@@ -1,11 +1,12 @@
 # apolenkov.github.io
 
 ![Animation: four wide panels. First, a headline "One address sends every visitor straight to the
-right site" above the three site paths and why the old links matter. Second, the published site files
-beside the flow from publishing a file through GitHub Pages to a live address, with no build step.
-Third, two redirect stubs and the custom 404 page mapping each old address and deep path to its new
-site. Fourth, the summary "Publish a file — it is live. No link dies." over a short list of what the
-repository provides and which checks verify it.](docs/gif/overview.gif)
+right site" above the three site paths, beside notes that two project sites moved and their old
+addresses still redirect. Second, the published site files beside the flow from publishing a file
+through GitHub Pages to a live address, with no build step. Third, two redirect stubs and the custom
+404 page mapping each old address and deep path to its new site. Fourth, the summary "Publish a file
+— it is live. Old course and guide links keep working" over a short list of what the repository
+provides and which checks verify it.](docs/gif/overview.gif)
 
 What GitHub Pages serves at <https://apolenkov.github.io/>. A visitor gets a landing page with
 cards to the three published sites — the portfolio deck, the course on analysis with AI agents
@@ -31,6 +32,8 @@ What is published from this repository:
   the copies against `standards/version.json` before the other checks run.
 - [scripts/check-urls.ts](scripts/check-urls.ts) — old and new addresses with their expected HTTP codes
   and redirect targets.
+- `docs/gif/` — `overview.gif`, the animation above, and its source `scene.html`; the scene asks
+  search engines not to index it (`noindex` meta tag), so only the GIF is reachable from search.
 
 The deck source is private. Its build script generates `portfolio-site/index.html`, a
 [StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext, so do not edit it by hand.
