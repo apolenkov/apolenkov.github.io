@@ -60,7 +60,10 @@ npm run check
 ```
 
 `npm run check` runs the copied standard's hash check, types, lint, formatting, spelling, file
-naming, module layers, unused exports, duplicate code and unit tests with coverage floors. CI also
+naming, module layers, unused exports, duplicate code and unit tests with coverage floors.
+The test gate also requires the exact expected count in the Node TAP summary and no failed,
+skipped, cancelled or todo tests. When adding or removing tests, update the count in
+[scripts/check-results.ts](scripts/check-results.ts) in the same reviewed change. CI also
 scans the files for secrets with [Gitleaks](https://github.com/gitleaks/gitleaks) and the rules in
 `.gitleaks.toml`. Install Gitleaks 8.30.1, matching the version pinned in the
 [workflow](.github/workflows/check.yml), and verify the download as described in
