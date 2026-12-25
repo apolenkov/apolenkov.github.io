@@ -298,3 +298,19 @@ test("unsupported or inert card markup cannot masquerade as a real link", () => 
     );
   }
 });
+
+test("discarded blocks cannot join fragments into a valid card link", () => {
+  const address = find("landing (root)");
+  const body = bodyFor(address);
+  for (const block of ["<style></style>", "<title>Hidden</title>", "<!-- hidden -->"]) {
+    const broken = body.replace(
+      '<a href="/portfolio-site/">',
+      `<a hr${block}ef="/portfolio-site/">`,
+    );
+    assert.ok(
+      bodyProblems(address, pageFor(address), broken).includes(
+        "missing card link /portfolio-site/",
+      ),
+    );
+  }
+});
