@@ -1,12 +1,10 @@
 # apolenkov.github.io
 
-![Animation: four wide panels. First, a headline "One address sends every visitor straight to the
-right site" above the three site paths, beside notes that two project sites moved and their old
-addresses still redirect. Second, the published site files beside the flow from publishing a file
-through GitHub Pages to a live address, with no build step. Third, two redirect stubs and the custom
-404 page mapping each old address and deep path to its new site. Fourth, the summary "Publish a file
-— it is live. Old course and guide links keep working" over a short list of what the repository
-provides and which checks verify it.](docs/gif/overview.gif)
+![Animation in four frames. First: Alexander Polenkov's personal site, three projects on one page.
+Second: the three projects — a portfolio with a password, an analysis course in English, Russian and
+Hebrew, and a guide to AI in 1C development, which is in Russian. Third: the old addresses of the
+course and the guide lead to the new ones. Fourth: apolenkov.github.io — simple files, no build, no
+servers.](docs/gif/overview.gif)
 
 What GitHub Pages serves at <https://apolenkov.github.io/>. A visitor gets a landing page with
 cards to the three published sites — the portfolio deck, the course on analysis with AI agents
