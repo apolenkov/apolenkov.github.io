@@ -1,13 +1,18 @@
 # apolenkov.github.io
 
-Landing page published at <https://apolenkov.github.io/>. The landing has three cards:
-the portfolio, the course on analysis with AI agents, and the guide to AI in 1C development.
+What GitHub Pages serves at <https://apolenkov.github.io/>. A visitor gets a landing page with
+cards to the three published sites — the portfolio deck, the course on analysis with AI agents
+and the guide to AI in 1C development — and old addresses keep working through the redirect
+stubs and the custom 404 page. There is no build: Pages serves the committed files as they are.
+For a maintainer, the sections below list what is published and how to check a change before
+it reaches the domain.
 
 ## Contents
 
 What is published from this repository:
 
-- `/` — the landing with cards to `/portfolio-site/`, `/ai-pdlc-learning-site/ru/` and `/onec-ai-guide-site/`.
+- `index.html`, served as `/` — the landing with cards to `/portfolio-site/`,
+  `/ai-pdlc-learning-site/ru/` and `/onec-ai-guide-site/`.
 - `portfolio-site/` — the password-protected profile deck, published at
   <https://apolenkov.github.io/portfolio-site/>
   ([demo recording](https://github.com/apolenkov/apolenkov.github.io/releases/download/media-v1/demo.gif)).
@@ -25,6 +30,9 @@ The deck source is private. Its build script generates `portfolio-site/index.htm
 Without the password a visitor sees only the login form. Search engines are asked not to index the
 deck (`robots.txt` and a `noindex` meta tag); the landing stays indexable.
 `scripts/check-site.test.ts` fails when anything outside the ciphertext of the login page changes.
+
+To preview the landing locally, open `index.html` in a browser: it loads no scripts and no outside
+resources; the strict Content-Security-Policy in it keeps it that way.
 
 ## Running checks
 
