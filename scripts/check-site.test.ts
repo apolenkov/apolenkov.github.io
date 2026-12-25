@@ -96,7 +96,7 @@ test("the 404 page loads the redirect module and links the new sites as a fallba
   assert.match(page, /<script type="module" src="\/404\.js"><\/script>/);
   assert.match(page, /<a href="\/ai-pdlc-learning-site\/" data-moved="course">/);
   assert.match(page, /data-moved="guide"/);
-  assert.match(page, /<a href="\/">landing<\/a>/);
+  assert.match(page, /<a href="\/">home page<\/a>/);
 });
 
 test("nothing points at the removed open-source article", () => {
