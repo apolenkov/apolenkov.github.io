@@ -113,8 +113,8 @@ test("nothing points at the removed open-source article", () => {
 // the shared standard forbids child_process, so the test lists the tree itself and skips
 // only what never holds project text.
 const GUARD_SKIP = new Set([".cache", ".git", "node_modules"]);
-const TEXT_FILE = /\.(?:css|html|js|json|md|mjs|mts|toml|ts|txt|yml|yaml)$/i;
-const CYRILLIC = /[\u0400-\u04FF]/;
+const TEXT_FILE = /\.(?:css|html|js|json|md|mjs|mts|svg|toml|ts|txt|yml|yaml)$/i;
+const CYRILLIC = /\p{Script=Cyrillic}/u;
 
 const textFilesBelow = (dir: string): string[] =>
   readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap((entry) => {
