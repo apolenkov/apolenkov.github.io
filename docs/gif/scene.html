@@ -1,0 +1,488 @@
+<!doctype html>
+<!--
+  Source scene for docs/gif/overview.gif (README top animation). Story in four beats:
+  why this repository exists (one address, every visitor lands on the right site) ->
+  how it is published (no build, Pages serves the files as they are) -> what keeps
+  old links alive (redirect stubs, custom 404) -> the human summary, big, with the
+  details small. Wide 960x540: every beat fills the canvas with full-height panels,
+  so no frame leaves a half empty. One idea per beat, no repeats between beats.
+  Every path and address shown is real: index.html cards, the two stub directories,
+  the 404 mapping in 404.js and the rows of scripts/check-urls.ts. No program output
+  is shown, so none is invented.
+
+  Deterministic: window.seek(k) renders frame k with no animation. Capture frames
+  with one browser session, one reload per frame (no eval is needed):
+    agent-browser --session gif-apolenkov set viewport 960 540
+    agent-browser --session gif-apolenkov open "file://$PWD/docs/gif/scene.html?k=K"  # K in 0..20
+    agent-browser --session gif-apolenkov screenshot frame-K.png
+  Then stitch with ffmpeg palettegen/paletteuse; hold frames (2, 8, 13, 20) get the
+  long duration. Open with ?auto auto-plays, for humans reading the file. The frames
+  are build artifacts and live outside the repository tree.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>apolenkov.github.io overview scene</title>
+    <style>
+      :root {
+        --bg: #efeadd;
+        --panel: #fffdf7;
+        --line: #d9d3c3;
+        --ink: #1f2a24;
+        --dim: #5b665f;
+        --accent: #216650;
+        --chip: #e9f0eb;
+        --good: #1a7f37;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 960px;
+        height: 540px;
+        overflow: hidden;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.35 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 12px 28px 9px;
+        border-bottom: 2px solid var(--line);
+      }
+      header .name {
+        font-size: 21px;
+        font-weight: 800;
+      }
+      header .name em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      header .beatno {
+        font-size: 13px;
+        color: var(--dim);
+      }
+      main {
+        position: relative;
+        height: 478px;
+      }
+      section {
+        position: absolute;
+        inset: 0;
+        padding: 20px 28px 40px;
+        display: none;
+        flex-direction: column;
+        gap: 16px;
+      }
+      section.live {
+        display: flex;
+      }
+      h2 {
+        font-size: 40px;
+        line-height: 1.15;
+        font-weight: 800;
+      }
+      h2.small {
+        font-size: 30px;
+      }
+      h2.big {
+        font-size: 46px;
+      }
+      h2 .hl {
+        color: var(--accent);
+      }
+      .cols {
+        display: flex;
+        gap: 16px;
+        flex: 1;
+        min-height: 0;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+      .panel.wide {
+        flex: 1.15;
+      }
+      .panel.tall {
+        flex: 1;
+      }
+      .panel h3 {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+      .ln {
+        font-size: 18px;
+        line-height: 1.65;
+        white-space: nowrap;
+      }
+      .ln .dir {
+        color: var(--accent);
+      }
+      .ln .note {
+        color: var(--dim);
+      }
+      .ln.small {
+        font-size: 14px;
+      }
+      .rowlist {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+        gap: 12px;
+      }
+      .rowlist .fine {
+        margin-top: 10px;
+      }
+      .row {
+        background: #f6f3ea;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--good);
+        border-radius: 8px;
+        padding: 10px 14px;
+      }
+      .row .kind {
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .row .loc {
+        font-size: 13px;
+        color: var(--dim);
+        margin-top: 1px;
+      }
+      .row .to {
+        display: inline-block;
+        margin-top: 5px;
+        background: var(--chip);
+        border-radius: 6px;
+        padding: 2px 9px;
+        font-size: 14px;
+        color: var(--accent);
+      }
+      .fine {
+        font-size: 14px;
+        color: var(--dim);
+      }
+      .flow {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .flow .who {
+        font-size: 16px;
+        color: var(--dim);
+        font-weight: 600;
+      }
+      .flow .down {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .pill {
+        border: 2px solid var(--accent);
+        border-radius: 999px;
+        background: var(--chip);
+        color: var(--accent);
+        padding: 9px 22px;
+        font-size: 22px;
+        font-weight: 800;
+      }
+      .bar {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #f6f3ea;
+        padding: 8px 14px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .bar .ok {
+        color: var(--good);
+      }
+      .files {
+        list-style: none;
+        font-size: 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+      }
+      .files li {
+        padding: 10px 6px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      .files li b {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .files li span {
+        color: var(--dim);
+      }
+      .show {
+        opacity: 0;
+      }
+      .show.on {
+        opacity: 1;
+      }
+      footer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 28px;
+      }
+      footer i {
+        flex: 1;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--line);
+      }
+      footer i.hot {
+        background: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="name">apolenkov<em>.github.io</em></span>
+      <span class="beatno mono" id="beatno"></span>
+    </header>
+    <main>
+      <section id="b0" data-beat="0">
+        <h2>One address sends every visitor <span class="hl">straight to the right site</span></h2>
+        <div class="cols">
+          <div class="panel wide">
+            <h3>The landing opens</h3>
+            <div class="rowlist">
+              <div class="ln mono show now">
+                <span class="dir">/portfolio-site/</span>
+                <span class="note">— the profile deck</span>
+              </div>
+              <div class="ln mono show now">
+                <span class="dir">/ai-pdlc-learning-site/ru/</span>
+                <span class="note">— course</span>
+              </div>
+              <div class="ln mono show now">
+                <span class="dir">/onec-ai-guide-site/</span>
+                <span class="note">— 1C + AI guide</span>
+              </div>
+            </div>
+            <div class="fine show now">
+              one page — <span class="mono">index.html</span>, served as <span class="mono">/</span>
+            </div>
+          </div>
+          <div class="panel tall">
+            <h3>Why it matters</h3>
+            <div class="rowlist">
+              <div class="row show now">
+                <div class="kind">Two project sites moved</div>
+                <div class="loc">the course and the guide now live at new addresses</div>
+              </div>
+              <div class="row show now">
+                <div class="kind">Old addresses redirect</div>
+                <div class="loc">stub pages point to the new sites</div>
+              </div>
+              <div class="row show now">
+                <div class="kind">Deep old paths keep working</div>
+                <div class="loc">404.js swaps the prefix, keeps the suffix</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="b1" data-beat="1">
+        <h2 class="small">
+          No build step: Pages serves <span class="hl">the files as they are</span>
+        </h2>
+        <div class="cols">
+          <div class="panel wide">
+            <h3>This repository</h3>
+            <div class="rowlist">
+              <div class="ln mono show now">
+                <span class="dir">index.html</span> <span class="note">— the landing</span>
+              </div>
+              <div class="ln mono show now">
+                <span class="dir">portfolio-site/</span> <span class="note">— the deck</span>
+              </div>
+              <div class="ln mono show now">
+                <span class="dir">ai-pdlc-learning/</span> <span class="note">— redirect stub</span>
+              </div>
+              <div class="ln mono show now">
+                <span class="dir">onec-ai-guide/</span> <span class="note">— redirect stub</span>
+              </div>
+              <div class="ln mono show now">
+                <span class="dir">404.html + 404.js</span> <span class="note">— path repair</span>
+              </div>
+            </div>
+          </div>
+          <div class="panel tall">
+            <h3>Publishing flow</h3>
+            <div class="flow">
+              <div class="who show now">you push the files</div>
+              <div class="down show">↓</div>
+              <div class="pill mono show">GitHub Pages</div>
+              <div class="down show">↓</div>
+              <div class="bar mono show">apolenkov.github.io <span class="ok">· live</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="fine show">
+          Pages serves the committed files directly — no build step in this repo
+        </div>
+      </section>
+      <section id="b2" data-beat="2">
+        <h2 class="small">Old addresses <span class="hl">keep answering</span></h2>
+        <div class="cols">
+          <div class="panel tall">
+            <h3>Redirect stubs answer HTTP 200</h3>
+            <div class="rowlist">
+              <div class="row show now">
+                <div class="kind mono">/ai-pdlc-learning/</div>
+                <div class="loc">meta refresh + canonical link</div>
+                <span class="to mono">→ /ai-pdlc-learning-site/</span>
+              </div>
+              <div class="row show">
+                <div class="kind mono">/onec-ai-guide/</div>
+                <div class="loc">meta refresh + canonical link</div>
+                <span class="to mono">→ /onec-ai-guide-site/</span>
+              </div>
+            </div>
+          </div>
+          <div class="panel tall">
+            <h3>The custom 404 keeps deep paths</h3>
+            <div class="rowlist">
+              <div class="show now">
+                <div class="row">
+                  <div class="kind mono">/onec-ai-guide/practice.html</div>
+                  <div class="loc">404.js maps the old prefix and keeps the suffix</div>
+                  <span class="to mono">→ /onec-ai-guide-site/practice.html</span>
+                </div>
+                <div class="fine">the query string and the fragment survive too</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fine show">
+          every address and code is checked — see <span class="mono">scripts/check-urls.ts</span>
+        </div>
+      </section>
+      <section id="b3" data-beat="3">
+        <h2 class="big">
+          <span class="hl">Publish a file — it is live.</span> Old course and guide links keep
+          working.
+        </h2>
+        <div class="cols">
+          <div class="panel wide">
+            <h3>Behind one free address</h3>
+            <ul class="files mono">
+              <li class="show now">
+                <b>landing cards</b> <span>· the three sites, one click from /</span>
+              </li>
+              <li class="show">
+                <b>redirect stubs</b> <span>· old addresses keep answering</span>
+              </li>
+              <li class="show">
+                <b>custom 404</b> <span>· deep old paths repaired, not lost</span>
+              </li>
+              <li class="show">
+                <b>npm run check</b> <span>· CI verifies every pull request</span>
+              </li>
+              <li class="show">
+                <b>npm run check:urls</b> <span>· live addresses after publish</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="fine show">free github.io domain · nothing to build · no servers</div>
+      </section>
+    </main>
+    <footer id="dots"><i></i><i></i><i></i><i></i></footer>
+    <script>
+      // Frame schedule: frame index ranges per beat. ".now" elements show on
+      // the beat's first frame; the remaining ".show" elements appear one per
+      // frame after it. The last frame of each beat is the hold frame; ffmpeg
+      // gives it the long duration. Beat 0 shows fully at its first frame: it
+      // answers "why" at once.
+      const BEATS = [
+        [0, 2],
+        [3, 8],
+        [9, 13],
+        [14, 20],
+      ];
+      const FRAME_COUNT = 21;
+      const els = (sel) => [...document.querySelectorAll(sel)];
+      const marks = els("section").map((s) => ({
+        s,
+        kids: els("#" + s.id + " .show"),
+        first: BEATS[+s.dataset.beat][0],
+        last: BEATS[+s.dataset.beat][1],
+      }));
+      window.FRAME_COUNT = FRAME_COUNT;
+      window.seek = (k) => {
+        for (const b of marks) {
+          const live = k >= b.first && k <= b.last;
+          b.s.classList.toggle("live", live);
+          const local = k - b.first;
+          let step = 0;
+          for (const el of b.kids) {
+            if (el.classList.contains("now")) {
+              el.classList.toggle("on", live);
+              continue;
+            }
+            step += 1;
+            el.classList.toggle("on", live && local >= step);
+          }
+        }
+        const beat = BEATS.findIndex(([a, z]) => k >= a && k <= z);
+        document.getElementById("beatno").textContent = beat + 1 + " / 4";
+        els("#dots i").forEach((d, i) => d.classList.toggle("hot", i === beat));
+      };
+      const wanted = Number((location.search.match(/[?&]k=(\d+)/) ?? [])[1]);
+      if (location.search.includes("auto")) {
+        let k = 0;
+        const tick = () => {
+          window.seek(k);
+          k = (k + 1) % FRAME_COUNT;
+          setTimeout(tick, 450);
+        };
+        tick();
+      } else {
+        window.seek(Number.isFinite(wanted) ? Math.min(wanted, FRAME_COUNT - 1) : 0);
+      }
+    </script>
+  </body>
+</html>
