@@ -20,7 +20,7 @@ it reaches the domain.
 What is published from this repository:
 
 - `index.html`, served as `/` — the landing with cards to `/portfolio-site/`,
-  `/ai-pdlc-learning-site/ru/` and `/onec-ai-guide-site/`.
+  `/ai-pdlc-learning-site/` and `/onec-ai-guide-site/`.
 - `portfolio-site/` — the password-protected profile deck, published at
   <https://apolenkov.github.io/portfolio-site/>
   ([demo recording](https://github.com/apolenkov/apolenkov.github.io/releases/download/media-v1/demo.gif)).

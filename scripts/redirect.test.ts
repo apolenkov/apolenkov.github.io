@@ -31,11 +31,11 @@ test("movedPath maps exactly the two moved prefixes and keeps the rest", () => {
 
 test("movedUrl keeps the query string and the fragment, and says null for old paths", () => {
   assert.equal(
-    movedUrl("/ai-pdlc-learning", "?plain=1", "#часть-первая"),
-    "/ai-pdlc-learning-site?plain=1#часть-первая",
+    movedUrl("/ai-pdlc-learning", "?plain=1", "#part-one"),
+    "/ai-pdlc-learning-site?plain=1#part-one",
   );
   assert.equal(movedUrl("/onec-ai-guide/practice.html"), "/onec-ai-guide-site/practice.html");
-  assert.equal(movedUrl("/open-source", "?plain=1", "#часть-первая"), null);
+  assert.equal(movedUrl("/open-source", "?plain=1", "#part-one"), null);
   assert.equal(movedUrl("/unknown/", "?a=1"), null);
 });
 

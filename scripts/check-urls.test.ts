@@ -74,7 +74,7 @@ test("a missing marker, refresh, canonical link and card link are each reported"
   assert.deepEqual(bodyProblems(landing, ok, ""), [
     `missing marker ${JSON.stringify(landing.contains)}`,
     "missing card link /portfolio-site/",
-    "missing card link /ai-pdlc-learning-site/ru/",
+    "missing card link /ai-pdlc-learning-site/",
     "missing card link /onec-ai-guide-site/",
   ]);
   assert.deepEqual(bodyProblems(stub, ok, ""), [

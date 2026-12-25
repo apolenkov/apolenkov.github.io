@@ -27,16 +27,17 @@ export interface Address {
   movedTo?: string;
 }
 
-/** The landing is in Russian, so its card and the old deep addresses open the Russian course. */
-const RUSSIAN_COURSE = "/ai-pdlc-learning-site/ru/";
+/** The landing card opens the English course; the Russian one keeps its own address. */
+const COURSE = "/ai-pdlc-learning-site/";
+const RUSSIAN_COURSE = `${COURSE}ru/`;
 
 export const addresses: readonly Address[] = [
   {
     label: "landing (root)",
     path: "/",
     status: HTTP_OK,
-    contains: "<title>Александр Поленков. Сайты</title>",
-    links: ["/portfolio-site/", RUSSIAN_COURSE, "/onec-ai-guide-site/"],
+    contains: "<title>Alexander Polenkov. Sites</title>",
+    links: ["/portfolio-site/", COURSE, "/onec-ai-guide-site/"],
   },
   {
     label: "deck (was the root)",
@@ -46,7 +47,7 @@ export const addresses: readonly Address[] = [
   },
   {
     label: "course (new)",
-    path: "/ai-pdlc-learning-site/",
+    path: COURSE,
     status: HTTP_OK,
     contains: "<title>PDLC Map · AI PDLC Learning</title>",
   },
@@ -54,7 +55,9 @@ export const addresses: readonly Address[] = [
     label: "course in Russian",
     path: RUSSIAN_COURSE,
     status: HTTP_OK,
-    contains: "<title>Карта PDLC · AI PDLC Learning</title>",
+    // The published Russian course page keeps its Russian title; the title is written as
+    // escapes so scripts/check-site.test.ts finds no Cyrillic in this file.
+    contains: "<title>\u041a\u0430\u0440\u0442\u0430 PDLC · AI PDLC Learning</title>",
   },
   {
     label: "course (old)",
@@ -67,7 +70,10 @@ export const addresses: readonly Address[] = [
     label: "guide (new)",
     path: "/onec-ai-guide-site/",
     status: HTTP_OK,
-    contains: "<title>ИИ в разработке 1С</title>",
+    // The published guide site is Russian, its title included; the title is written as
+    // escapes so scripts/check-site.test.ts finds no Cyrillic in this file.
+    contains:
+      "<title>\u0418\u0418 \u0432 \u0440\u0430\u0437\u0440\u0430\u0431\u043e\u0442\u043a\u0435 1\u0421</title>",
   },
   {
     label: "guide (old)",

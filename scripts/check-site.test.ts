@@ -1,6 +1,6 @@
 // Contract of the published files. Node.js only, no packages: node --test scripts/check-site.test.ts
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { movedUrl } from "../404.js";
@@ -9,7 +9,7 @@ import { shellDigest } from "./encrypted-shell.ts";
 
 // The login page of the deck as reviewed. A new StatiCrypt template or login text changes it:
 // read the diff of the page outside the ciphertext first, then update the value.
-const DECK_SHELL_SHA256 = "a5bfcb6b09550b75e9082a1c91ad4247630d0c312f7d455a224a49f97b533221";
+const DECK_SHELL_SHA256 = "f69ded2f36dfb5c217b83be92ae582b151d7ec0df63cbe89355c4d04680d0b80";
 
 const root = new URL("../", import.meta.url);
 const read = (path: string): string => readFileSync(new URL(path, root), "utf8");
@@ -23,7 +23,7 @@ const escaped = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, 
 
 test("the landing is public, indexable and links exactly the three sites", () => {
   const page = read("index.html");
-  assert.match(page, /<html lang="ru">/);
+  assert.match(page, /<html lang="en">/);
   assert.match(page, /<link rel="canonical" href="https:\/\/apolenkov\.github\.io\/">/);
   assert.doesNotMatch(page, /noindex|staticrypt|http-equiv="refresh"/i);
   assert.equal(cards.length, 3);
@@ -94,9 +94,9 @@ test("the 404 page loads the redirect module and links the new sites as a fallba
   const page = read("404.html");
   assert.match(page, /<meta name="robots" content="noindex">/);
   assert.match(page, /<script type="module" src="\/404\.js"><\/script>/);
-  assert.match(page, /<a href="\/ai-pdlc-learning-site\/ru\/" data-moved="course">/);
+  assert.match(page, /<a href="\/ai-pdlc-learning-site\/" data-moved="course">/);
   assert.match(page, /data-moved="guide"/);
-  assert.match(page, /<a href="\/">лендинг<\/a>/);
+  assert.match(page, /<a href="\/">landing<\/a>/);
 });
 
 test("nothing points at the removed open-source article", () => {
@@ -107,6 +107,31 @@ test("nothing points at the removed open-source article", () => {
   for (const gone of ["open-source", "portfolio-site/open-source"]) {
     assert.equal(existsSync(new URL(`${gone}/index.html`, root)), false, gone);
   }
+});
+
+// Language guard: a visitor reads English everywhere. The walk below replaces `git ls-files`:
+// the shared standard forbids child_process, so the test lists the tree itself and skips
+// only what never holds project text.
+const GUARD_SKIP = new Set([".cache", ".git", "node_modules"]);
+const TEXT_FILE = /\.(?:css|html|js|json|md|mjs|mts|toml|ts|txt|yml|yaml)$/i;
+const CYRILLIC = /[\u0400-\u04FF]/;
+
+const textFilesBelow = (dir: string): string[] =>
+  readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) {
+      return GUARD_SKIP.has(entry.name) ? [] : textFilesBelow(`${dir}${entry.name}/`);
+    }
+    return TEXT_FILE.test(entry.name) ? [`${dir}${entry.name}`] : [];
+  });
+
+test("the repository text files carry no Russian letters", () => {
+  // The Russian word for "example", built from code points so this file itself stays clean:
+  // a file with a Russian string fails the loop below, which is exactly what the guard is for.
+  const russian = String.fromCodePoint(0x041f, 0x0440, 0x0438, 0x043c, 0x0435, 0x0440);
+  assert.match(russian, CYRILLIC);
+  const files = textFilesBelow("");
+  assert.ok(files.length > 20, "the language guard found no files to read");
+  for (const file of files) assert.doesNotMatch(read(file), CYRILLIC, file);
 });
 
 test("every local file named in README exists", () => {
