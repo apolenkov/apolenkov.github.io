@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { movedUrl } from "../404.js";
 import { cardLinkProblems } from "./card-links.ts";
 import { addresses } from "./check-urls.ts";
-import { shellDigest } from "./encrypted-shell.ts";
+import { payloadProblems, shellDigest } from "./encrypted-shell.ts";
 
 // The login page of the deck as reviewed. A new StatiCrypt template or login text changes it:
 // read the diff of the page outside the ciphertext first, then update the value.
@@ -39,6 +39,7 @@ test("the profile deck is published only as StatiCrypt ciphertext with noindex",
   assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(page, /<form id="staticrypt-form"/);
   assert.match(page, /"staticryptEncryptedMsgUniqueVariableName":"[0-9a-f]{1000,}"/);
+  assert.deepEqual(payloadProblems(page), []);
 });
 
 test("the deck holds nothing besides the reviewed login page and its ciphertext", () => {
@@ -64,6 +65,37 @@ test("a new build keeps the digest of the login page, added plain text does not"
     assert.notEqual(leak, page);
     assert.notEqual(shellDigest(leak), DECK_SHELL_SHA256);
   }
+});
+
+test("ciphertext must be a single lowercase hex field with whole encrypted blocks", () => {
+  const page = read("portfolio-site/index.html");
+  const field = /("staticryptEncryptedMsgUniqueVariableName":")[0-9a-f]+"/;
+  const valid = page.replace(field, `$1${"ab".repeat(608)}"`);
+  assert.deepEqual(payloadProblems(valid), []);
+  for (const value of ["a".repeat(1001), "ab".repeat(600), "ab".repeat(16), "gg".repeat(608), ""]) {
+    const damaged = page.replace(field, `$1${value}"`);
+    assert.deepEqual(payloadProblems(damaged), [
+      "missing or malformed block-aligned StatiCrypt ciphertext",
+    ]);
+  }
+  assert.deepEqual(payloadProblems(`${page}"staticryptEncryptedMsgUniqueVariableName":"aa"`), [
+    "missing or malformed block-aligned StatiCrypt ciphertext",
+  ]);
+});
+
+test("salt must be a single 16-byte hex field", () => {
+  const page = read("portfolio-site/index.html");
+  const field = /("staticryptSaltUniqueVariableName":")[0-9a-f]+"/;
+  assert.deepEqual(payloadProblems(page.replace(field, `$1${"ab".repeat(16)}"`)), []);
+  const broken = ["f".repeat(31), "ab".repeat(17), "zz".repeat(16), ""];
+  for (const value of broken) {
+    assert.deepEqual(payloadProblems(page.replace(field, `$1${value}"`)), [
+      "missing or malformed StatiCrypt salt",
+    ]);
+  }
+  assert.deepEqual(payloadProblems(`${page}"staticryptSaltUniqueVariableName":"aa"`), [
+    "missing or malformed StatiCrypt salt",
+  ]);
 });
 
 test("robots.txt closes the whole deck and nothing else", () => {
