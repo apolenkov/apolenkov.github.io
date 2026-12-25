@@ -1,5 +1,9 @@
 # apolenkov.github.io
 
+![Animation: three site windows share one domain; the committed repository files are served as
+they are by GitHub Pages; a visitor gets one landing page with cards to the sites, old addresses
+redirect to the new sites and a 404 page repairs deep paths.](docs/gif/overview.gif)
+
 What GitHub Pages serves at <https://apolenkov.github.io/>. A visitor gets a landing page with
 cards to the three published sites — the portfolio deck, the course on analysis with AI agents
 and the guide to AI in 1C development — and old addresses keep working through the redirect

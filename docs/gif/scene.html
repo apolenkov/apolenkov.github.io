@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scene for docs/gif/overview.gif</title>
+    <style>
+      /* Self-contained scene rendered by docs/gif build; open without ?t to watch it loop. */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: #dfe5ec;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        color: #14202e;
+        display: flex;
+        justify-content: center;
+      }
+      #stage {
+        position: relative;
+        width: 480px;
+        height: 600px;
+        overflow: hidden;
+        background: #ffffff;
+      }
+      #prog {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 5px;
+        width: 0;
+        background: #2f81f7;
+      }
+      .beat {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        top: 24px;
+        bottom: 64px;
+        opacity: 0;
+      }
+      h1 {
+        font-size: 31px;
+        line-height: 1.15;
+        letter-spacing: -0.3px;
+        margin: 4px 0 10px;
+        opacity: 0;
+      }
+      h1 small {
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #2f81f7;
+        margin-bottom: 4px;
+      }
+      p.cap {
+        font-size: 21px;
+        line-height: 1.3;
+        color: #33414f;
+        opacity: 0;
+      }
+      .win,
+      .file,
+      .pill,
+      .chip,
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 2px solid #c8d2dd;
+        border-radius: 10px;
+        background: #f6f8fa;
+        opacity: 0;
+      }
+      .win {
+        padding: 10px 14px;
+        font-size: 20px;
+        font-weight: 600;
+        justify-content: space-between;
+        margin: 9px 0;
+      }
+      .win b {
+        font-weight: 600;
+      }
+      .win em,
+      .file em,
+      .chip em,
+      .line em {
+        font:
+          500 16px/1.2 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        font-style: normal;
+        color: #57606a;
+      }
+      .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 6px;
+        flex: none;
+      }
+      #b1c {
+        margin-top: 16px;
+      }
+      /* Beat 2 column */
+      .file {
+        padding: 9px 14px;
+        font:
+          600 19px/1.2 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        margin: 8px 0;
+      }
+      .repo,
+      .mini {
+        border: 2px solid #c8d2dd;
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 12px 14px 13px;
+      }
+      .repo h2,
+      .mini h2 {
+        font-size: 16px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #57606a;
+        margin-bottom: 8px;
+      }
+      .mid {
+        text-align: center;
+        font-size: 30px;
+        font-weight: 700;
+        color: #2f81f7;
+        line-height: 1.1;
+        opacity: 0;
+        padding: 3px 0;
+      }
+      .pill {
+        justify-content: center;
+        padding: 11px 16px;
+        font-size: 22px;
+        font-weight: 700;
+        border-color: #2f81f7;
+        background: #eaf2fe;
+        color: #0b4cba;
+        margin: 0 auto;
+        width: fit-content;
+      }
+      .mini .url {
+        font:
+          600 17px/1.2 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        color: #14202e;
+      }
+      /* Beat 3 */
+      .land {
+        border: 2px solid #c8d2dd;
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 10px;
+        opacity: 0;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 2px solid #c8d2dd;
+        border-radius: 8px;
+        padding: 6px 10px;
+        font:
+          600 17px/1.2 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        background: #f6f8fa;
+        margin-bottom: 10px;
+      }
+      .cards {
+        display: flex;
+        gap: 10px;
+      }
+      .card {
+        flex: 1;
+        border: 2px solid #c8d2dd;
+        border-radius: 8px;
+        padding: 12px 8px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 700;
+        background: #f6f8fa;
+        opacity: 0;
+      }
+      .line {
+        justify-content: space-between;
+        padding: 8px 12px;
+        font:
+          600 16px/1.2 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        margin: 8px 0;
+      }
+      .line i {
+        font-style: normal;
+        color: #2f81f7;
+        font-size: 20px;
+      }
+      .gains {
+        margin-top: 14px;
+      }
+      .gains .cap {
+        display: flex;
+        gap: 9px;
+        align-items: baseline;
+        font-size: 19px;
+        margin: 7px 0;
+        opacity: 0;
+      }
+      .gains .cap b {
+        color: #1a7f37;
+      }
+      #badge {
+        position: absolute;
+        left: 20px;
+        right: 20px;
+        bottom: 14px;
+        border: 2px solid #1a7f37;
+        background: #ecfaf0;
+        color: #0f5c27;
+        border-radius: 999px;
+        padding: 10px;
+        text-align: center;
+        font:
+          700 20px/1.2 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="prog"></div>
+
+      <section class="beat" id="b1">
+        <h1 id="b1h"><small>Why</small>One repo is the front door of the whole domain</h1>
+        <div class="win" id="w1"><b>Portfolio deck</b><em>/portfolio-site/</em></div>
+        <div class="win" id="w2"><b>AI-agents course</b><em>/ai-pdlc-learning-site/</em></div>
+        <div class="win" id="w3"><b>AI in 1C guide</b><em>/onec-ai-guide-site/</em></div>
+        <p class="cap" id="b1c">
+          Several public sites live on one address — and old links keep getting clicked for years.
+        </p>
+      </section>
+
+      <section class="beat" id="b2">
+        <h1 id="b2h"><small>What happens</small>Pages serves the files as they are</h1>
+        <div class="repo">
+          <h2>This repository</h2>
+          <div class="file" id="f1">index.html</div>
+          <div class="file" id="f2">old-path/ <em>redirect stub</em></div>
+          <div class="file" id="f3">404.html</div>
+        </div>
+        <div class="mid" id="a1">↓</div>
+        <div class="pill" id="pg">GitHub Pages</div>
+        <div class="mid" id="a2">↓</div>
+        <div class="mini" id="bw">
+          <h2>Visitor opens</h2>
+          <span class="url">apolenkov.github.io</span>
+        </div>
+        <p class="cap" id="b2c">No build step: what you commit is what the world gets.</p>
+      </section>
+
+      <section class="beat" id="b3">
+        <h1 id="b3h"><small>What you get</small>One landing, every path lands somewhere</h1>
+        <div class="land" id="lm">
+          <div class="bar">
+            <span class="dot" style="background: #1a7f37"></span>apolenkov.github.io
+          </div>
+          <div class="cards">
+            <div class="card" id="c1">Portfolio deck</div>
+            <div class="card" id="c2">AI-agents course</div>
+            <div class="card" id="c3">AI in 1C guide</div>
+          </div>
+        </div>
+        <div class="line" id="r1"><em>old address</em><i>→</i><em>new site</em></div>
+        <div class="line" id="r2"><em>deep/path</em><i>→ 404 →</i><em>same path</em></div>
+        <div class="gains">
+          <p class="cap" id="g1"><b>✓</b>Landing cards to all three sites</p>
+          <p class="cap" id="g2"><b>✓</b>Redirect stubs keep old addresses alive</p>
+          <p class="cap" id="g3"><b>✓</b>404 page repairs deep paths</p>
+        </div>
+      </section>
+
+      <div id="badge">
+        <span class="dot" style="background: #1a7f37"></span>apolenkov.github.io · live
+      </div>
+    </div>
+    <script>
+      const DUR = 12;
+      const clamp = (x) => Math.max(0, Math.min(1, x));
+      const seg = (t, a, b) => clamp((t - a) / (b - a));
+      const ease = (x) => x * x * (3 - 2 * x);
+      const E = (id) => document.getElementById(id);
+      function show(el, o, dy) {
+        el.style.opacity = o.toFixed(3);
+        if (dy !== undefined) el.style.transform = "translateY(" + dy.toFixed(1) + "px)";
+      }
+      function enter(t, el, a, b, dy) {
+        const e = ease(seg(t, a, b));
+        show(E(el), e, dy === undefined ? undefined : (1 - e) * dy);
+      }
+      function render(t) {
+        E("prog").style.width = ((t / DUR) * 100).toFixed(2) + "%";
+        show(E("badge"), ease(seg(t, 0.1, 0.6)));
+
+        const out1 = 1 - seg(t, 3.6, 4.0);
+        E("b1").style.opacity = out1.toFixed(3);
+        enter(t, "b1h", 0.3, 1.0, 16);
+        enter(t, "w1", 1.0, 1.6, 18);
+        enter(t, "w2", 1.35, 1.95, 18);
+        enter(t, "w3", 1.7, 2.3, 18);
+        enter(t, "b1c", 2.5, 3.1);
+
+        E("b2").style.opacity = (ease(seg(t, 4.0, 4.4)) * (1 - seg(t, 8.1, 8.5))).toFixed(3);
+        enter(t, "b2h", 4.3, 4.9, 16);
+        enter(t, "f1", 4.9, 5.4);
+        enter(t, "f2", 5.2, 5.7);
+        enter(t, "f3", 5.5, 6.0);
+        const nudge = Math.sin(((t - 6.2) * Math.PI * 2) / 0.8) * 4;
+        enter(t, "a1", 5.9, 6.4);
+        enter(t, "pg", 6.2, 6.8, 12);
+        enter(t, "a2", 6.7, 7.2);
+        enter(t, "bw", 7.0, 7.6, 14);
+        enter(t, "b2c", 7.5, 8.1);
+        if (t > 5.9) E("a1").style.transform = "translateY(" + nudge.toFixed(1) + "px)";
+        if (t > 6.7) E("a2").style.transform = "translateY(" + nudge.toFixed(1) + "px)";
+
+        E("b3").style.opacity = ease(seg(t, 8.5, 8.9)).toFixed(3);
+        enter(t, "b3h", 8.7, 9.3, 16);
+        enter(t, "lm", 9.1, 9.7, 16);
+        enter(t, "c1", 9.4, 9.9);
+        enter(t, "c2", 9.55, 10.05);
+        enter(t, "c3", 9.7, 10.2);
+        enter(t, "r1", 10.1, 10.6);
+        enter(t, "r2", 10.4, 10.9);
+        enter(t, "g1", 10.6, 11.1);
+        enter(t, "g2", 10.9, 11.4);
+        enter(t, "g3", 11.2, 11.7);
+      }
+      const p = new URLSearchParams(location.search);
+      if (p.has("t")) {
+        render(clamp(parseFloat(p.get("t")) || 0));
+      } else if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        render(DUR - 0.01);
+      } else {
+        let t0 = null;
+        const loop = (ts) => {
+          if (t0 === null) t0 = ts;
+          render(((ts - t0) / 1000) % DUR);
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
+    </script>
+  </body>
+</html>
