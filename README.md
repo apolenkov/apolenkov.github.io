@@ -40,7 +40,8 @@ The deck source is private. Its build script generates `portfolio-site/index.htm
 [StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext, so do not edit it by hand.
 Without the password a visitor sees only the login form. Search engines are asked not to index the
 deck (`robots.txt` and a `noindex` meta tag); the landing stays indexable.
-`scripts/check-site.test.ts` fails when anything outside the ciphertext of the login page changes.
+`scripts/check-site.test.ts` checks the reviewed login shell and the structural format of its ciphertext
+and salt. It does not authenticate or decrypt the deck.
 
 To preview the layout only, open `index.html` in a browser. It loads no scripts or outside
 resources; the strict Content-Security-Policy in it keeps it that way. The absolute card paths do
