@@ -17,6 +17,10 @@ updates:
       default-days: 7
     patterns: ["*"]
     multi-ecosystem-group: all-dependencies
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -26,3 +30,7 @@ updates:
       default-days: 7
     patterns: ["*"]
     multi-ecosystem-group: all-dependencies
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns: ["*"]

@@ -1,12 +1,9 @@
 # apolenkov.github.io
 
-![Animation: four wide panels. First, a headline "One address sends every visitor straight to the
-right site" above the three site paths, beside notes that two project sites moved and their old
-addresses still redirect. Second, the published site files beside the flow from publishing a file
-through GitHub Pages to a live address, with no build step. Third, two redirect stubs and the custom
-404 page mapping each old address and deep path to its new site. Fourth, the summary "Publish a file
-— it is live. Old course and guide links keep working" over a short list of what the repository
-provides and which checks verify it.](docs/gif/overview.gif)
+![Animation in three frames. First: a personal site, three projects on one page. Second: the three
+projects — a portfolio with a password, an analysis course in English, Russian and Hebrew, and a
+guide to AI in 1C development, which is in Russian. Third: one address for all three,
+apolenkov.github.io.](docs/gif/overview.gif)
 
 What GitHub Pages serves at <https://apolenkov.github.io/>. A visitor gets a landing page with
 cards to the three published sites — the portfolio deck, the course on analysis with AI agents
@@ -20,7 +17,7 @@ it reaches the domain.
 What is published from this repository:
 
 - `index.html`, served as `/` — the landing with cards to `/portfolio-site/`,
-  `/ai-pdlc-learning-site/ru/` and `/onec-ai-guide-site/`.
+  `/ai-pdlc-learning-site/` and `/onec-ai-guide-site/`.
 - `portfolio-site/` — the password-protected profile deck, published at
   <https://apolenkov.github.io/portfolio-site/>
   ([demo recording](https://github.com/apolenkov/apolenkov.github.io/releases/download/media-v1/demo.gif)).
