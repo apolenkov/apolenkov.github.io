@@ -29,10 +29,17 @@ const LANDING_TAGS = new Set([
   "footer",
 ]);
 
+// Tokenize the original source; comments and raw text blocks never join fragments of a tag.
+// An unrecognized opening bracket is a malformed token, rather than text that can be removed.
+const MARKUP_TOKEN =
+  /<!--[\s\S]*?(?:-->|$)|<!doctype html>|<(style|title)>[\s\S]*?<\/\1>|<\/?([a-z][a-z0-9-]*)\b[^<>]*>|</gi;
+
 const cardLinks = (html: string): string[][] => {
-  const markup = visibleMarkup(html).replace(/<(style|title)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
-  const tags = [...markup.matchAll(/<\/?([a-z][a-z0-9-]*)\b/gi)];
-  if (!tags.every((tag) => LANDING_TAGS.has((tag[1] ?? "").toLowerCase()))) return [];
+  const tokens = [...html.matchAll(MARKUP_TOKEN)];
+  const tags = tokens.filter((token) => token[2] !== undefined);
+  if (tokens.some((token) => token[0] === "<")) return [];
+  if (!tags.every((token) => LANDING_TAGS.has((token[2] ?? "").toLowerCase()))) return [];
+  const markup = tags.map((token) => token[0]).join("\n");
   const lists = [...markup.matchAll(/<ul class="cards">([\s\S]*?)<\/ul>/g)];
   if (lists.length !== 1) return [];
   const list = lists[0]?.[1] ?? "";
