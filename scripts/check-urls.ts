@@ -10,6 +10,7 @@
 import { readFileSync } from "node:fs";
 
 import { movedUrl } from "../404.js";
+import { cardLinkProblems, visibleMarkup } from "./card-links.ts";
 
 const ORIGIN = "https://apolenkov.github.io";
 const HTTP_OK = 200;
@@ -153,23 +154,18 @@ const redirectPageProblems = (address: Address, response: Response, body: string
   ].filter((problem): problem is string => problem !== undefined);
 };
 
-const linkProblems = (address: Address, body: string): string[] =>
-  (address.links ?? []).flatMap((link) =>
-    new RegExp(`<a\\b[^>]*\\bhref="${escapeRegExp(link)}"`).test(body)
-      ? []
-      : [`missing card link ${link}`],
-  );
-
-export const bodyProblems = (address: Address, response: Response, body: string): string[] =>
-  [
+export const bodyProblems = (address: Address, response: Response, body: string): string[] => {
+  const markup = visibleMarkup(body);
+  return [
     statusProblem(address, response),
-    containsProblem(address, body),
-    refreshProblem(address, body),
-    canonicalProblem(address, body),
+    containsProblem(address, markup),
+    refreshProblem(address, markup),
+    canonicalProblem(address, markup),
     movedProblem(address),
     ...redirectPageProblems(address, response, body),
-    ...linkProblems(address, body),
+    ...(address.links === undefined ? [] : cardLinkProblems(body, address.links)),
   ].filter((problem): problem is string => problem !== undefined);
+};
 
 const targetSuffix = (address: Address): string =>
   address.refresh === undefined ? "" : ` -> ${new URL(address.refresh).pathname}`;
