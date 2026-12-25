@@ -1,48 +1,80 @@
 <!doctype html>
 <!--
-  Source scene for docs/gif/overview.gif (the README cover animation). Three
-  beats for a first-time visitor: what the site is (a personal site, three
-  projects on one page, start here and open what you need) -> the three
-  projects, each in its own card -> the outcome in big type (one address for
-  all three). Every name and line of text comes from index.html or README.md;
-  nothing is invented.
+  Source for the README animation. One idea per frame: the personal site,
+  portfolio, analysis course, and guide to AI in 1C development. Each frame
+  is 960x540; the smallest visible type is 38px (14.25px at 360px width).
+  No personal details, network addresses, or screenshots of real data.
 
-  Wide 960x540, the repository's own light colors. Each frame shows whole:
-  panels fill the canvas from header to footer, no half-empty areas, and no
-  two frames in a row look the same. No text under 18px below the header line
-  and none in the footer; small captions sit only at the top of panels.
+  Capture from the repository root with Chromium 158.0.8127.0, Playwright
+  1.66.1 and FFmpeg 7.1.6 available as external tools (not site dependencies).
+  Point CHROMIUM to the browser executable and PLAYWRIGHT_ENTRY to the
+  installed Playwright index.mjs. Open ?auto for a timed preview and
+  ?k=0,1,2,3 to draw individual frames. Capture only the local file:
 
-  Deterministic: window.seek(k) draws frame k with no animation, so a plain
-  open of "?k=K" (K = 0..2) is enough to capture. One browser session, one
-  load per frame:
-    agent-browser --session gif-1556 set viewport 960 540
-    agent-browser --session gif-1556 open "file://$PWD/docs/gif/scene.html?k=K"
-    agent-browser --session gif-1556 screenshot frame-K.png
-  Stitch with ffmpeg in VFR (palettegen + paletteuse, -fps_mode vfr): every
-  captured frame exactly once, each holding its ms from SHOW below. Frames
-  and temporary files never enter the repository. Live preview: open the
-  file with ?auto and it plays on the real schedule.
+    "$CHROMIUM" --version
+    ffmpeg -version
+    dir=$(mktemp -d)
+    export CHROMIUM PLAYWRIGHT_ENTRY
+    export FRAME_DIR="$dir"
+    node --input-type=module <<'NODE'
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_ENTRY).href);
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, headless: true });
+try {
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+  await page.route(/^https?:/, route => route.abort());
+  const url = pathToFileURL(join(process.cwd(), "docs/gif/scene.html")).href;
+  for (let k = 0; k < 4; k++) {
+    await page.goto(url + "?k=" + k);
+    await page.locator("section.live").waitFor({ state: "visible" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: join(process.env.FRAME_DIR, "frame-" + k + ".png") });
+  }
+} finally {
+  await browser.close();
+}
+NODE
+    cat > "$dir/frames.txt" <<'EOF'
+ffconcat version 1.0
+file frame-0.png
+option framerate 100
+duration 2.90
+file frame-1.png
+option framerate 100
+duration 3.00
+file frame-2.png
+option framerate 100
+duration 4.00
+file frame-3.png
+option framerate 100
+duration 3.10
+EOF
+    ffmpeg -threads 1 -filter_complex_threads 1 -f concat -safe 0 -i "$dir/frames.txt" -filter_complex '[0:v]split[a][b];[a]palettegen[p];[b][p]paletteuse' -fps_mode vfr -loop 0 -final_delay 310 "$dir/overview.gif"
+    ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration,nb_frames -of json "$dir/overview.gif"
+    wc -c "$dir/overview.gif"
+
+  Verify the four frames at 360px width, 13 seconds total and less than
+  5 MB. Copy the reviewed output to docs/gif/overview.gif.
 -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
-    <title>apolenkov.github.io scene for the README gif</title>
+    <title>Personal site: three projects</title>
     <style>
       :root {
-        --bg: #efeadd;
+        --paper: #efeadd;
         --panel: #fffdf7;
-        --line: #d9d3c3;
         --ink: #1f2a24;
-        --dim: #5b665f;
         --accent: #216650;
-        --green: #1a7f37;
-        --amber: #b45309;
+        --accent-soft: #e0eee5;
+        --line: #d9d3c3;
+        --muted: #4e5d55;
       }
       * {
-        margin: 0;
-        padding: 0;
         box-sizing: border-box;
+        margin: 0;
       }
       html,
       body {
@@ -51,315 +83,199 @@
         overflow: hidden;
       }
       body {
-        background: var(--bg);
+        background: var(--paper);
         color: var(--ink);
-        font:
-          16px/1.35 system-ui,
-          -apple-system,
-          "Segoe UI",
-          sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      header {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        padding: 12px 28px 9px;
-        border-bottom: 2px solid var(--line);
-      }
-      header .name {
-        font-size: 21px;
-        font-weight: 800;
-      }
-      header .name em {
-        font-style: normal;
-        color: var(--accent);
-      }
-      header .beatno {
-        font-size: 13px;
-        color: var(--dim);
-        font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      }
-      main {
-        position: relative;
-        height: 478px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       }
       section {
         position: absolute;
-        inset: 0;
-        padding: 20px 28px 40px;
+        inset: 30px 34px 52px;
         display: none;
         flex-direction: column;
-        gap: 16px;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 28px 46px 34px;
+        border: 2px solid var(--line);
+        border-left: 14px solid var(--accent);
+        border-radius: 22px;
+        background: var(--panel);
       }
       section.live {
         display: flex;
       }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .tag {
+        color: var(--accent);
+        font-size: 38px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .symbol {
+        display: grid;
+        place-items: center;
+        width: 90px;
+        height: 76px;
+        border-radius: 16px;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .symbol svg {
+        width: 60px;
+        height: 60px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
       h2 {
-        font-size: 40px;
+        max-width: 100%;
+        font-size: 80px;
+        line-height: 1.02;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+      }
+      .hero {
+        font-size: 94px;
+      }
+      h2 span {
+        color: var(--accent);
+      }
+      .copy {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 45px;
+        line-height: 1.12;
+        font-weight: 650;
+      }
+      .note {
+        display: inline-block;
+        align-self: flex-start;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-radius: 12px;
+        padding: 7px 18px;
+        font-size: 42px;
         line-height: 1.15;
         font-weight: 800;
       }
-      .hl {
-        color: var(--accent);
+      .language {
+        font-size: 40px;
+        letter-spacing: -0.02em;
       }
-      .cols {
-        display: flex;
-        gap: 16px;
-        flex: 1;
-        min-height: 0;
-      }
-      .panel {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 16px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        min-width: 0;
-      }
-      .panel.tall {
-        flex: 1;
-      }
-      .panel.pad {
-        padding: 14px 16px;
-      }
-      .panel h3 {
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--dim);
-      }
-      .star {
-        font-size: 18px;
-        font-weight: 800;
-        color: var(--accent);
-        margin-bottom: 2px;
-      }
-      .stats {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 12px;
-        flex: 1.25;
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 20px 28px;
-      }
-      .bignum {
-        font-size: 88px;
-        font-weight: 800;
-        line-height: 1;
-        white-space: nowrap;
-      }
-      .sub {
-        font-size: 26px;
-        color: var(--dim);
-        font-weight: 700;
-      }
-      .rowlist {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      .rowlist.spread {
-        justify-content: space-between;
-      }
-      .row {
-        background: #f6f3ea;
-        border: 1px solid var(--line);
-        border-left: 4px solid var(--accent);
-        border-radius: 8px;
-        padding: 10px 14px;
-      }
-      .row.green {
-        border-left-color: var(--green);
-      }
-      .row.amber {
-        border-left-color: var(--amber);
-      }
-      .row .kind {
-        font-size: 18px;
-        font-weight: 700;
-      }
-      .row .loc {
-        font-size: 18px;
-        color: var(--dim);
-        margin-top: 1px;
-      }
-      .fine {
-        font-size: 18px;
-        color: var(--dim);
-      }
-      .big {
-        flex: 1;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-      .addr {
-        text-align: center;
-        font-family: ui-monospace, "SF Mono", Menlo, monospace;
-        font-size: 60px;
-        font-weight: 800;
-        color: var(--accent);
-      }
-      .brow {
-        display: flex;
-        align-items: baseline;
-        gap: 16px;
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-left: 6px solid var(--green);
-        border-radius: 12px;
-        padding: 14px 26px;
-      }
-      .brow b {
-        font-size: 26px;
-        font-weight: 800;
-      }
-      footer {
+      .dots {
         position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 34px;
+        left: 46px;
+        right: 46px;
+        bottom: 21px;
         display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 0 28px;
+        gap: 12px;
       }
-      footer i {
+      .dots i {
         flex: 1;
-        height: 5px;
-        border-radius: 3px;
+        height: 8px;
+        border-radius: 5px;
         background: var(--line);
       }
-      footer i.hot {
+      .dots i.hot {
         background: var(--accent);
       }
     </style>
   </head>
   <body>
-    <header>
-      <span class="name">apolenkov<em>.github.io</em></span>
-      <span class="beatno" id="beatno"></span>
-    </header>
     <main>
-      <section id="b0" data-beat="0">
-        <h2><span class="hl">Start here,</span><br />open what you need</h2>
-        <div class="cols">
-          <div class="stats">
-            <div class="bignum">
-              Personal<br />
-              site
-            </div>
-            <div class="sub">3 projects on one page</div>
-          </div>
-          <div class="panel tall">
-            <div class="rowlist spread">
-              <div class="row">
-                <div class="kind">Portfolio</div>
-                <div class="loc">A profile deck</div>
-              </div>
-              <div class="row green">
-                <div class="kind">Analysis course</div>
-                <div class="loc">To a testable requirement</div>
-              </div>
-              <div class="row amber">
-                <div class="kind">AI in 1C development</div>
-                <div class="loc">Process, tools, cases</div>
-              </div>
-            </div>
+      <section data-beat="0">
+        <div class="top">
+          <p class="tag">Start here</p>
+          <div class="symbol" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <rect x="6" y="8" width="52" height="48" rx="5" />
+              <path d="M6 20h52M17 31h30M17 40h30M17 49h30" />
+            </svg>
           </div>
         </div>
+        <h2 class="hero">One site.<br /><span>Three projects.</span></h2>
+        <div class="copy">
+          <p class="subtitle">Choose what you need.</p>
+        </div>
       </section>
-      <section id="b1" data-beat="1">
-        <h2>Three projects,<br /><span class="hl">one click away</span></h2>
-        <div class="cols">
-          <div class="panel tall pad">
-            <h3>Project 1</h3>
-            <div class="star">Portfolio</div>
-            <div class="rowlist spread">
-              <div class="row">
-                <div class="kind">A profile deck</div>
-                <div class="loc">what I do and how I do it</div>
-              </div>
-              <div class="row amber">
-                <div class="kind">Password-protected</div>
-                <div class="loc">ask me for the password</div>
-              </div>
-            </div>
-          </div>
-          <div class="panel tall pad">
-            <h3>Project 2</h3>
-            <div class="star">Analysis course</div>
-            <div class="rowlist spread">
-              <div class="row">
-                <div class="kind">Stakeholder request</div>
-                <div class="loc">to a testable requirement</div>
-              </div>
-              <div class="row green">
-                <div class="kind">Open</div>
-                <div class="loc">English, Russian, Hebrew</div>
-              </div>
-            </div>
-          </div>
-          <div class="panel tall pad">
-            <h3>Project 3</h3>
-            <div class="star">AI in 1C development</div>
-            <div class="rowlist spread">
-              <div class="row">
-                <div class="kind">Where AI helps</div>
-                <div class="loc">process, tools, cases</div>
-              </div>
-              <div class="row amber">
-                <div class="kind">The site is in Russian</div>
-              </div>
-            </div>
+      <section data-beat="1">
+        <div class="top">
+          <p class="tag">Project 1</p>
+          <div class="symbol" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <rect x="12" y="30" width="40" height="27" rx="6" />
+              <path d="M19 30V19a13 13 0 0 1 26 0v11M32 41v7" />
+            </svg>
           </div>
         </div>
-        <div class="fine">Every project opens from a card</div>
+        <h2>Portfolio</h2>
+        <div class="copy">
+          <p class="subtitle">What I do and how I do it.</p>
+          <p class="note">Password protected</p>
+        </div>
       </section>
-      <section id="b2" data-beat="2">
-        <h2><span class="hl">One address</span><br />for all three</h2>
-        <div class="big">
-          <div class="addr">apolenkov.github.io</div>
-          <div class="brow"><b>Portfolio</b></div>
-          <div class="brow"><b>Analysis course</b></div>
-          <div class="brow"><b>AI in 1C development</b></div>
+      <section data-beat="2">
+        <div class="top">
+          <p class="tag">Project 2</p>
+          <div class="symbol" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <rect x="7" y="9" width="19" height="23" rx="4" />
+              <rect x="38" y="34" width="19" height="23" rx="4" />
+              <path d="M26 21h13v13M33 28l6 6 6-6" />
+            </svg>
+          </div>
+        </div>
+        <h2>Analysis course</h2>
+        <div class="copy">
+          <p class="subtitle">From request to<br />testable requirement.</p>
+          <p class="note language">English · Russian · Hebrew</p>
+        </div>
+      </section>
+      <section data-beat="3">
+        <div class="top">
+          <p class="tag">Project 3</p>
+          <div class="symbol" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <path d="M24 13L8 32l16 19M40 13l16 19-16 19M37 8L27 56" />
+            </svg>
+          </div>
+        </div>
+        <h2>AI in 1C<br /><span>development</span></h2>
+        <div class="copy">
+          <p class="subtitle">Process, tools and cases.</p>
+          <p class="note">Guide in Russian</p>
         </div>
       </section>
     </main>
-    <footer id="dots"><i></i><i></i><i></i></footer>
+    <footer id="dots" class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></footer>
     <script>
-      // Frame schedule: one frame per beat, each frame shown whole, no state
-      // twice in a row. A frame holds 2.9 s, the last one 3.2 s: 9 s in total,
-      // nothing under 250 ms. The stitch runs in VFR: every captured frame
-      // exactly once, each holding its ms.
       const SHOW = [
         { beat: 0, ms: 2900 },
-        { beat: 1, ms: 2900 },
-        { beat: 2, ms: 3200 },
+        { beat: 1, ms: 3000 },
+        { beat: 2, ms: 4000 },
+        { beat: 3, ms: 3100 },
       ];
-      const els = (sel) => [...document.querySelectorAll(sel)];
-      const marks = els("section").map((s) => ({ s, beat: +s.dataset.beat }));
+      const sections = [...document.querySelectorAll("section")];
+      const dots = [...document.querySelectorAll("#dots i")];
       window.FRAME_COUNT = SHOW.length;
       window.seek = (k) => {
-        const frame = SHOW[Math.min(k, SHOW.length - 1)];
-        for (const b of marks) {
-          b.s.classList.toggle("live", b.beat === frame.beat);
-        }
-        document.getElementById("beatno").textContent = frame.beat + 1 + " / 3";
-        els("#dots i").forEach((d, i) => d.classList.toggle("hot", i === frame.beat));
+        const frame = SHOW[Math.max(0, Math.min(Math.trunc(k), SHOW.length - 1))];
+        sections.forEach((section, i) => section.classList.toggle("live", i === frame.beat));
+        dots.forEach((dot, i) => dot.classList.toggle("hot", i === frame.beat));
       };
-      const wanted = Number((location.search.match(/[?&]k=(\d+)/) ?? [])[1]);
-      if (location.search.includes("auto")) {
+      const params = new URLSearchParams(location.search);
+      const wanted = Number(params.get("k") ?? 0);
+      if (params.has("auto")) {
         let k = 0;
         const tick = () => {
           window.seek(k);
@@ -369,7 +285,7 @@
         };
         tick();
       } else {
-        window.seek(Number.isFinite(wanted) ? Math.min(wanted, SHOW.length - 1) : 0);
+        window.seek(Number.isFinite(wanted) ? wanted : 0);
       }
     </script>
   </body>
