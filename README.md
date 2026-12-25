@@ -1,7 +1,7 @@
 # apolenkov.github.io
 
 ![Animation: four wide panels. First, a headline "One address sends every visitor straight to the
-right site" above the three site paths and why the old links matter. Second, the repository file list
+right site" above the three site paths and why the old links matter. Second, the published site files
 beside the flow from publishing a file through GitHub Pages to a live address, with no build step.
 Third, two redirect stubs and the custom 404 page mapping each old address and deep path to its new
 site. Fourth, the summary "Publish a file — it is live. No link dies." over a short list of what the
