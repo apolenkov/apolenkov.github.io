@@ -13,7 +13,7 @@
     "check:urls": "node scripts/check-urls.ts",
     "build:stubs": "node scripts/build-stubs.ts",
     "standards:verify": "node standards/verify-hash.ts",
-    "test:unit": "node --test --experimental-test-coverage --test-coverage-include=404.js --test-coverage-include=\"scripts/**/*.ts\" --test-coverage-include-all --test-coverage-lines=90 --test-coverage-branches=90 --test-coverage-functions=80 \"scripts/**/*.test.ts\"",
+    "test:unit": "node --test --experimental-test-coverage --test-coverage-include=404.js --test-coverage-include=\"scripts/**/*.ts\" --test-coverage-include-all --test-coverage-lines=90 --test-coverage-branches=90 --test-coverage-functions=80 --test-reporter=tap --test-reporter-destination=node_modules/.test-results.tap --test-reporter=spec --test-reporter-destination=stdout \"scripts/**/*.test.ts\" && node scripts/check-results.ts node_modules/.test-results.tap",
     "typecheck": "node node_modules/typescript-compiler/bin/tsc -p tsconfig.json --pretty false",
     "lint": "eslint --max-warnings 0 .",
     "lint:staged": "eslint --max-warnings 0",
