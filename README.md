@@ -32,8 +32,8 @@ What is published from this repository:
 - [scripts/build-stubs.ts](scripts/build-stubs.ts) — the one template and the two records the redirect
   stubs are built from; `npm run build:stubs` rewrites the committed pages, and the unit tests fail when
   a committed page no longer matches its build.
-- `docs/gif/` — `overview.gif`, the animation above, and its source `scene.html`; the scene asks
-  search engines not to index it (`noindex` meta tag), so only the GIF is reachable from search.
+- `docs/gif/` — `overview.gif`, the animation above, and its source `scene.html`; the scene uses a
+  `noindex` meta tag to ask search engines not to index it. Search visibility is not guaranteed.
 
 The deck source is private. Its build script generates `portfolio-site/index.html`, a
 [StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext, so do not edit it by hand.

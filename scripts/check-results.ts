@@ -1,7 +1,7 @@
 // Node's TAP reporter supplies the counts; the spec reporter remains visible to the reader.
 import { readFileSync } from "node:fs";
 
-const EXPECTED_TESTS = 41;
+const EXPECTED_TESTS = 42;
 // Match only the final, non-indented summary; test output itself is prefixed with "# ".
 const SUMMARY =
   /^# tests (\d+)\r?\n# suites \d+\r?\n# pass (\d+)\r?\n# fail (\d+)\r?\n# cancelled (\d+)\r?\n# skipped (\d+)\r?\n# todo (\d+)$/gm;

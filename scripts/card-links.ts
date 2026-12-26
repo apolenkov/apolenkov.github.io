@@ -34,11 +34,64 @@ const LANDING_TAGS = new Set([
 const MARKUP_TOKEN =
   /<!--[\s\S]*?(?:-->|$)|<!doctype html>|<(style|title)>[\s\S]*?<\/\1>|<\/?([a-z][a-z0-9-]*)\b[^<>]*>|</gi;
 
+// The fixed landing uses explicit closing tags. Track the ancestors of the cards rather than
+// rejecting unrelated markup (for example, a hidden footer or a quoted attribute value).
+const VOID_TAGS = new Set(["meta", "link"]);
+const CARD_TAGS = new Set(["ul", "li", "a"]);
+const CARD_CONTAINER = '<ul class="cards">';
+const BLOCKED_ATTRIBUTES = new Set(["hidden", "inert"]);
+const ATTRIBUTE = /\s+([^\s=/"'<>]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g;
+
+interface Scope {
+  readonly name: string;
+  readonly cards: boolean;
+  readonly blocked: boolean;
+}
+
+const blockedByAttribute = (tag: string, name: string): boolean => {
+  const source = tag.slice(name.length + 1, -1);
+  const attributes = [...source.matchAll(ATTRIBUTE)];
+  return (
+    attributes
+      .map((attribute) => attribute[0])
+      .join("")
+      .trim() !== source.trim() ||
+    attributes.some((attribute) => BLOCKED_ATTRIBUTES.has((attribute[1] ?? "").toLowerCase()))
+  );
+};
+
+const enterScope = (scopes: Scope[], tag: string, name: string): boolean => {
+  const parent = scopes.at(-1);
+  const cards = tag === CARD_CONTAINER || parent?.cards === true;
+  const blocked = parent?.blocked === true || blockedByAttribute(tag, name);
+  scopes.push({ name, cards, blocked });
+  return !(cards && blocked && CARD_TAGS.has(name));
+};
+
+const usableCardScopes = (tags: readonly RegExpMatchArray[]): boolean => {
+  const scopes: Scope[] = [];
+  const valid = tags.every((token) => {
+    const tag = token[0];
+    const name = (token[2] ?? "").toLowerCase();
+    if (tag.startsWith("</")) return scopes.pop()?.name === name;
+    if (VOID_TAGS.has(name)) return true;
+    return enterScope(scopes, tag, name);
+  });
+  return valid && scopes.length === 0;
+};
+
+const acceptedMarkup = (
+  tokens: readonly RegExpMatchArray[],
+  tags: readonly RegExpMatchArray[],
+): boolean =>
+  !tokens.some((token) => token[0] === "<") &&
+  tags.every((token) => LANDING_TAGS.has((token[2] ?? "").toLowerCase())) &&
+  usableCardScopes(tags);
+
 const cardLinks = (html: string): string[][] => {
   const tokens = [...html.matchAll(MARKUP_TOKEN)];
   const tags = tokens.filter((token) => token[2] !== undefined);
-  if (tokens.some((token) => token[0] === "<")) return [];
-  if (!tags.every((token) => LANDING_TAGS.has((token[2] ?? "").toLowerCase()))) return [];
+  if (!acceptedMarkup(tokens, tags)) return [];
   const markup = tags.map((token) => token[0]).join("\n");
   const lists = [...markup.matchAll(/<ul class="cards">([\s\S]*?)<\/ul>/g)];
   if (lists.length !== 1) return [];

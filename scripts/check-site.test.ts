@@ -34,6 +34,34 @@ test("the landing is public, indexable and links exactly the three sites", () =>
   assert.doesNotMatch(page, /<script\b/i);
 });
 
+test("the visible cards have no hidden or inert ancestor", () => {
+  const page = read("index.html");
+  const controls = [
+    page,
+    page.replace('<main class="page">', '<main class="page" data-note="hidden inert">'),
+    page.replace('<main class="page">', '<main class="page" data-note=hidden>'),
+    page.replace("<footer>", "<footer hidden>"),
+    page.replace('<span class="card__number">', '<span class="card__number" hidden>'),
+    page.replace('<main class="page">', '<!-- <main hidden inert> --><main class="page">'),
+  ];
+  for (const visible of controls) assert.deepEqual(cardLinkProblems(visible, cards), []);
+  const unavailable = [
+    page.replace('<main class="page">', '<main class="page" hidden>'),
+    page.replace('<main class="page">', '<main class="page" HIDDEN = "until-found">'),
+    page.replace("<body>", '<body inert="">'),
+    page.replace('<html lang="en">', '<html lang="en" InErT>'),
+    page.replace('<p class="card__more">', '<p class="card__more" hidden="false">'),
+    page.replace('<p class="card__more">', '<p class="card__more" inert>'),
+    page
+      .replace('<ul class="cards">', '<template><ul class="cards">')
+      .replace("</ul>", "</ul></template>"),
+  ];
+  for (const changed of unavailable) {
+    assert.notEqual(changed, page);
+    assert.ok(cardLinkProblems(changed, cards).includes("missing card link /portfolio-site/"));
+  }
+});
+
 test("the profile deck is published only as StatiCrypt ciphertext with noindex", () => {
   const page = read("portfolio-site/index.html");
   assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
