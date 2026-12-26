@@ -50,8 +50,8 @@ repositories, so follow their published URLs, not localhost, to check those link
 
 ## Running checks
 
-With Node.js 26.7 or newer, install the tools and run the same suite that CI runs on every
-pull request:
+Install Node.js 26.7 or newer and [Gitleaks 8.30.1](CONTRIBUTING.md#running-the-checks)
+before running the same checks as CI. The hook tests use the Gitleaks binary on your PATH.
 
 ```sh
 npm ci

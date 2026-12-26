@@ -17,7 +17,7 @@ every visitor of the domain, so keep them small, reviewed and covered by the che
 
 ## Running the checks
 
-You need Node.js 26.7 or newer.
+You need Node.js 26.7 or newer and Gitleaks 8.30.1 on your PATH for `npm run check`.
 
 ```sh
 npm ci
