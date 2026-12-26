@@ -21,7 +21,7 @@ pre-commit:
     ls-lint:
       run: npm run ls-lint
     secrets:
-      run: gitleaks git --pre-commit --staged --no-banner --redact
+      run: node scripts/scan-secrets.ts staged git --pre-commit --staged
 # Pre-push hook: the same checks as npm test.
 # Fast independent steps run in parallel, tests go in a separate group after them.
 pre-push:

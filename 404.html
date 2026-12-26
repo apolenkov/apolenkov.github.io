@@ -8,10 +8,13 @@
 <title>Page not found</title>
 <style>
   body {
+    box-sizing: border-box;
     margin: 0;
     min-height: 100vh;
     display: grid;
     place-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
     padding: 2rem;
     background: #f4f1e8;
     color: #1f2a24;
@@ -22,8 +25,25 @@
   .eyebrow { margin: 0 0 0.5rem; color: #216650; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; }
   h1 { margin: 0 0 1rem; font-family: Georgia, "Times New Roman", serif; font-weight: 500; }
   ul { padding-left: 1.2rem; }
-  li + li { margin-top: 0.4rem; }
-  a { color: #216650; }
+  li + li { margin-top: 1rem; }
+  a {
+    display: inline-block;
+    min-height: 44px;
+    max-width: 100%;
+    color: #216650;
+  }
+  li a { display: inline-flex; align-items: center; }
+  p:has(a) {
+    /* Enlarge the hit area without changing the paragraph's line boxes. */
+    --extra: max(0px, (44px - 1lh) / 2);
+    padding-block: var(--extra);
+  }
+  p a {
+    padding-block: var(--extra);
+    margin-block: calc(-1 * var(--extra));
+    box-sizing: border-box;
+  }
+  a:focus-visible { outline: 3px solid #216650; outline-offset: 3px; }
   .note { margin-top: 1.5rem; color: #5b665f; font-size: 0.9rem; }
 </style>
 <script type="module" src="/404.js"></script>

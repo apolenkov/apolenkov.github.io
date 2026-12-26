@@ -53,10 +53,13 @@ const template = `<!DOCTYPE html>
 <title>{{heading}}</title>
 <style>
   body {
+    box-sizing: border-box;
     margin: 0;
     min-height: 100vh;
     display: grid;
     place-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
     padding: 2rem;
     background: #f4f1e8;
     color: #1f2a24;
@@ -64,13 +67,21 @@ const template = `<!DOCTYPE html>
     line-height: 1.5;
   }
   main { max-width: 32rem; }
-  a { color: #216650; }
+  a {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    min-height: 44px;
+    max-width: 100%;
+    color: #216650;
+  }
+  a:focus-visible { outline: 3px solid #216650; outline-offset: 3px; }
 </style>
 </head>
 <body>
 <main>
 <h1>{{heading}}</h1>
-<p>{{moved}} now lives at <a href="{{target}}">{{linkText}}</a>.</p>
+<p>{{moved}} now lives at:<br><a href="{{target}}">{{linkText}}</a></p>
 </main>
 </body>
 </html>
