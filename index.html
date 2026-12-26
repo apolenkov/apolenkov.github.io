@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'">
 <meta name="description" content="Alexander Polenkov's sites: a portfolio deck, a course on analysis with AI agents and a guide to AI in 1C development.">
 <link rel="canonical" href="https://apolenkov.github.io/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Alexander Polenkov. Sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://apolenkov.github.io/">
+<meta property="og:description" content="Alexander Polenkov's sites: a portfolio deck, a course on analysis with AI agents and a guide to AI in 1C development.">
+<meta property="og:image" content="https://apolenkov.github.io/social-preview.png">
+<meta property="og:image:alt" content="Three sites, one approach: Portfolio, Analysis course and AI in 1C development.">
 <title>Alexander Polenkov. Sites</title>
 <style>
   :root {
@@ -42,6 +49,7 @@
   .page {
     width: min(64rem, 100%);
     margin: 0 auto;
+    overflow-wrap: anywhere;
     padding: clamp(2.5rem, 7vw, 5.5rem) clamp(1.25rem, 5vw, 2.5rem) 2rem;
   }
 
@@ -175,7 +183,7 @@
 
   @media (max-width: 760px) {
     .cards {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .card {
