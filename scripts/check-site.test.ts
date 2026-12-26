@@ -34,6 +34,26 @@ test("the landing is public, indexable and links exactly the three sites", () =>
   assert.doesNotMatch(page, /<script\b/i);
 });
 
+test("the landing has a local icon and a complete social preview", () => {
+  const page = read("index.html");
+  assert.match(page, /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml">/);
+  assert.match(page, /<meta property="og:title" content="Alexander Polenkov\. Sites">/);
+  assert.match(page, /<meta property="og:type" content="website">/);
+  assert.match(page, /<meta property="og:url" content="https:\/\/apolenkov\.github\.io\/">/);
+  assert.match(page, /<meta property="og:description" content="[^"]+">/);
+  assert.match(
+    page,
+    /<meta property="og:image" content="https:\/\/apolenkov\.github\.io\/social-preview\.png">/,
+  );
+  assert.match(page, /<meta property="og:image:alt" content="[^"]+">/);
+  assert.match(read("favicon.svg"), /<svg[^>]+viewBox="0 0 64 64"/);
+  const preview = readFileSync(new URL("social-preview.png", root));
+  assert.equal(preview.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(preview.toString("ascii", 12, 16), "IHDR");
+  assert.equal(preview.readUInt32BE(16), 1200);
+  assert.equal(preview.readUInt32BE(20), 630);
+});
+
 test("the visible cards have no hidden or inert ancestor", () => {
   const page = read("index.html");
   const controls = [
