@@ -27,12 +27,21 @@
   ul { padding-left: 1.2rem; }
   li + li { margin-top: 1rem; }
   a {
-    display: inline-flex;
-    align-items: center;
-    vertical-align: middle;
+    display: inline-block;
     min-height: 44px;
     max-width: 100%;
     color: #216650;
+  }
+  li a { display: inline-flex; align-items: center; }
+  p:has(a) {
+    /* Enlarge the hit area without changing the paragraph's line boxes. */
+    --extra: max(0px, (44px - 1lh) / 2);
+    padding-block: var(--extra);
+  }
+  p a {
+    padding-block: var(--extra);
+    margin-block: calc(-1 * var(--extra));
+    box-sizing: border-box;
   }
   a:focus-visible { outline: 3px solid #216650; outline-offset: 3px; }
   .note { margin-top: 1.5rem; color: #5b665f; font-size: 0.9rem; }
