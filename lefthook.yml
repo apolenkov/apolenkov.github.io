@@ -21,7 +21,16 @@ pre-commit:
     ls-lint:
       run: npm run ls-lint
     secrets:
-      run: gitleaks git --pre-commit --staged --no-banner --redact
+      run: |
+        set -eu
+        # Explicit git -c options take precedence over GIT_CONFIG_COUNT.
+        export GIT_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:+$GIT_CONFIG_PARAMETERS }'color.diff=false'"
+        export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=color.diff GIT_CONFIG_VALUE_0=false
+        status=0
+        output="$(gitleaks git --pre-commit --staged --no-banner --verbose --redact=100 2>&1)" || status=$?
+        printf '%s\n' "$output" >&2
+        case "$output" in *"stderr is not empty"*) exit 1 ;; esac
+        test "$status" -eq 0 || exit "$status"
 # Pre-push hook: the same checks as npm test.
 # Fast independent steps run in parallel, tests go in a separate group after them.
 pre-push:
