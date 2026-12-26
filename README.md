@@ -1,9 +1,8 @@
 # apolenkov.github.io
 
-![Animation in three frames. First: a personal site, three projects on one page. Second: the three
-projects — a portfolio with a password, an analysis course in English, Russian and Hebrew, and a
-guide to AI in 1C development, which is in Russian. Third: one address for all three,
-apolenkov.github.io.](docs/gif/overview.gif)
+![Four frames introduce one personal site with three projects: a password-protected portfolio,
+an analysis course from request to testable requirement in English, Russian and Hebrew, and
+a guide to AI in 1C development in Russian.](docs/gif/overview.gif)
 
 What GitHub Pages serves at <https://apolenkov.github.io/>. A visitor gets a landing page with
 cards to the three published sites — the portfolio deck, the course on analysis with AI agents
