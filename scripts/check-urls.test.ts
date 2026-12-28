@@ -314,3 +314,75 @@ test("discarded blocks cannot join fragments into a valid card link", () => {
     );
   }
 });
+
+test("a deep old path must return 404 even when the served page bytes match", () => {
+  const address = find("course deep (old)");
+  const response = new Response(actualRedirectPage, {
+    status: HTTP_OK,
+    headers: { "Content-Type": "text/html" },
+  });
+  assert.deepEqual(bodyProblems(address, response, actualRedirectPage), [
+    "status 200, expected 404",
+  ]);
+});
+
+test("a delayed refresh is not the immediate redirect the old path promises", () => {
+  const address = find("course (old)");
+  const delayed = bodyFor(address).replace('content="0; url=', 'content="30; url=');
+  assert.notEqual(delayed, bodyFor(address));
+  assert.deepEqual(bodyProblems(address, pageFor(address), delayed), [
+    `missing meta refresh to ${String(address.refresh)}`,
+  ]);
+});
+
+test("the correct refresh cannot compensate for a missing or wrong canonical address", () => {
+  const address = find("guide (old)");
+  const original = bodyFor(address);
+  const canonical = `<link rel="canonical" href="${String(address.canonical)}">`;
+  assert.ok(original.includes(canonical));
+  for (const replacement of ["", '<link rel="canonical" href="https://example.invalid/other/">']) {
+    const changed = original.replace(canonical, replacement);
+    assert.deepEqual(bodyProblems(address, pageFor(address), changed), [
+      `missing canonical ${String(address.canonical)}`,
+    ]);
+  }
+});
+
+test("the correct three cards in a different order do not verify the landing", () => {
+  const address = find("landing (root)");
+  const links = address.links ?? [];
+  assert.equal(links.length, 3);
+  const changed = bodyFor(address).replace(cardsFor(links), cardsFor(links.toReversed()));
+  assert.notEqual(changed, bodyFor(address));
+  assert.deepEqual(bodyProblems(address, pageFor(address), changed), [
+    `expected exactly these cards in order: ${links.join(", ")}`,
+  ]);
+});
+
+test("a redirecting endpoint is not verified by silently following it to a correct page", async () => {
+  const address = find("landing (root)");
+  const io: Io = {
+    fetch: (_url, init) =>
+      Promise.resolve(
+        init.redirect === "manual"
+          ? new Response("", { status: HTTP_MOVED, headers: { Location: "/other/" } })
+          : pageFor(address),
+      ),
+    log: () => undefined,
+  };
+  assert.match((await checkAddress(address, io)) ?? "", /status 301, expected 200/);
+});
+
+test("the attached published module must match the local bytes including whitespace", async () => {
+  const address = find("course deep (old)");
+  const pages = sitePages();
+  pages.set(
+    "/404.js",
+    () =>
+      new Response(actualRedirectModule + "\n", { headers: { "Content-Type": "text/javascript" } }),
+  );
+  assert.match(
+    (await checkAddress(address, fakeIo(pages))) ?? "",
+    /served 404.js differs from local module/,
+  );
+});
