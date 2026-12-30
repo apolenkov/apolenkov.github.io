@@ -38,7 +38,8 @@ What is published from this repository:
 The deck source is private. Its build script generates `portfolio-site/index.html`, a
 [StatiCrypt](https://github.com/robinmoisson/staticrypt) ciphertext, so do not edit it by hand.
 Without the password a visitor sees only the login form. Search engines are asked not to index the
-deck (`robots.txt` and a `noindex` meta tag); the landing stays indexable.
+deck via its `noindex, nofollow` meta tag (`robots.txt` allows crawling so search engines can read
+that tag); the landing stays indexable.
 `scripts/check-site.test.ts` checks the reviewed login shell and the structural format of its ciphertext
 and salt. It does not authenticate or decrypt the deck.
 

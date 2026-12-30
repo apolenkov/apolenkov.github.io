@@ -146,13 +146,24 @@ test("salt must be a single 16-byte hex field", () => {
   ]);
 });
 
-test("robots.txt closes the whole deck and nothing else", () => {
+test("robots.txt allows crawling so search engines can read the deck's noindex meta tag", () => {
+  // Blocking /portfolio-site/ in robots.txt prevents crawlers from seeing its noindex meta tag.
   // The whole file is compared: any new rule, crawler or wildcard has to be stated here as well.
-  assert.deepEqual(read("robots.txt").trimEnd().split("\n"), [
-    "User-agent: *",
-    "Allow: /",
-    "Disallow: /portfolio-site/",
-  ]);
+  assert.deepEqual(read("robots.txt").trimEnd().split("\n"), ["User-agent: *", "Allow: /"]);
+});
+
+test("the landing gives visitors a public contact channel for the deck password", () => {
+  const page = read("index.html");
+  const portfolioCard = [...page.matchAll(/<li class="card">[\s\S]*?<\/li>/g)].find((card) =>
+    card[0].includes("/portfolio-site/"),
+  );
+  assert.ok(portfolioCard, "the landing no longer links to the portfolio deck");
+  assert.match(portfolioCard[0], /password/i);
+  assert.match(portfolioCard[0], /GitHub/i);
+  assert.match(
+    page,
+    /<footer>[\s\S]*?<a href="https:\/\/github\.com\/apolenkov">Contact on GitHub<\/a>[\s\S]*?<\/footer>/,
+  );
 });
 
 test("every old address is a noindex redirect stub with a canonical link and a readable fallback", () => {
